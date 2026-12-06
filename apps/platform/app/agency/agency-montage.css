@@ -198,13 +198,17 @@
 }
 .agency-montage .cwa-column-picker {
   width: max-content;
-  min-width: 8rem;
+  min-width: 12rem;
 }
 .agency-montage .cwa-marketplace .cwa-offers-board {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 36px 24px;
 }
 @media (min-width: 1024px) {
+  .agency-montage .cwa-offers-board[data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
   .agency-montage .cwa-offers-board[data-columns="5"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 28px 16px;

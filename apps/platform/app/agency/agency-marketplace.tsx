@@ -70,6 +70,7 @@ type Mutation =
       proposedAmount?: string;
     }
   | { action: "withdraw"; applicationId: string };
+const columnOptions = [3, 4, 5] as const;
 const defaultFilters = {
   query: "",
   platform: "",
@@ -278,7 +279,7 @@ export function AgencyMarketplace({
   const [errorCode, setErrorCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<"applied" | "withdrawn" | "">("");
-  const [columns, setColumns] = useState<3 | 5>(3);
+  const [columns, setColumns] = useState<(typeof columnOptions)[number]>(3);
   const [filters, setFilters] = useState(defaultFilters);
   const [applicationStatus, setApplicationStatus] = useState("");
   const [applicationQuery, setApplicationQuery] = useState("");
@@ -503,9 +504,13 @@ export function AgencyMarketplace({
             size="small"
             aria-label={t("Campaign grid columns", "캠페인 열 수", "活动列数")}
             value={String(columns)}
-            onValueChange={(value) => setColumns(value === "5" ? 5 : 3)}
+            onValueChange={(value) =>
+              setColumns(
+                columnOptions.find((count) => count === Number(value)) ?? 3,
+              )
+            }
           >
-            {[3, 5].map((count) => (
+            {columnOptions.map((count) => (
               <SegmentedControlItem key={count} value={String(count)}>
                 {t(`${count} columns`, `${count}열`, `${count} 列`)}
               </SegmentedControlItem>
@@ -729,7 +734,7 @@ export function AgencyMarketplace({
                             src={campaign.artworkUrl}
                             alt=""
                             fill
-                            sizes={`(max-width: 640px) 100vw, (max-width: 1023px) 50vw, ${columns === 5 ? "20vw" : "33vw"}`}
+                            sizes={`(max-width: 640px) 100vw, (max-width: 1023px) 50vw, ${Math.floor(100 / columns)}vw`}
                           />
                           <span className="cwa-art-shade" aria-hidden="true" />
                         </>
