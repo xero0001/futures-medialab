@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -127,41 +127,58 @@ export function CampaignPlatforms({ platforms }: { platforms: string[] }) {
   );
 }
 
-export function CampaignDeadline({
-  value,
-  title,
-  children,
-}: {
-  value: string;
-  title?: string;
-  children: ReactNode;
-}) {
-  return (
-    <time className={styles.deadline} dateTime={value} title={title}>
-      <CalendarDays size={14} aria-hidden />
-      {children}
-    </time>
-  );
+export function useCampaignClock() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timer = window.setInterval(update, 30_000);
+    window.addEventListener("focus", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, []);
+  return now;
 }
 
-export function RecruitmentDeadline({
+export function CampaignDeadline({
   value,
   now,
   locale,
+  label,
+  children,
 }: {
   value: string;
   now: number;
   locale: Locale;
+  label?: string;
+  children?: ReactNode;
 }) {
+  const expired = Date.parse(value) <= now;
   const exactDate = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
     timeStyle: "short",
     timeZone: campaignTimeZone,
   }).format(new Date(value));
+  const dateLabel = expired
+    ? { ko: "마감됨", en: "Closed", zh: "已截止" }[locale]
+    : (label ?? { ko: "마감", en: "Deadline", zh: "截止" }[locale]);
   return (
-    <CampaignDeadline value={value} title={exactDate}>
-      {closingLabel(value, now, locale)}
-    </CampaignDeadline>
+    <time
+      className={styles.deadline}
+      dateTime={value}
+      title={exactDate}
+      data-expired={expired}
+    >
+      <CalendarDays size={14} aria-hidden />
+      {children ? (
+        <span>
+          {dateLabel} {children}
+        </span>
+      ) : (
+        closingLabel(value, now, locale)
+      )}
+    </time>
   );
 }
 
@@ -183,7 +200,48 @@ export function ContentApprovalProgress({
   return <CampaignProgress completed={completed} total={total} label={label} />;
 }
 
-export function CampaignProgress({
+export function RecruitmentProgress({
+  recruitedCount,
+  recruitmentTarget,
+  locale,
+}: {
+  recruitedCount: number;
+  recruitmentTarget: number | null;
+  locale: Locale;
+}) {
+  if (recruitmentTarget === null) {
+    return (
+      <span className={styles.progress}>
+        {
+          { ko: "모집 인원 미정", en: "Target pending", zh: "招募人数待定" }[
+            locale
+          ]
+        }
+      </span>
+    );
+  }
+  const count = `${recruitedCount}/${recruitmentTarget}`;
+  const label = {
+    ko: `${count}명 모집`,
+    en: `${count} recruited`,
+    zh: `已招募 ${count} 人`,
+  }[locale];
+  const ariaLabel = {
+    ko: "크리에이터 모집 진행률",
+    en: "Creator recruitment",
+    zh: "创作者招募进度",
+  }[locale];
+  return (
+    <CampaignProgress
+      completed={recruitedCount}
+      total={recruitmentTarget}
+      label={label}
+      ariaLabel={ariaLabel}
+    />
+  );
+}
+
+function CampaignProgress({
   completed,
   total,
   label,

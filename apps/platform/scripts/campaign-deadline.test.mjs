@@ -13,5 +13,5 @@ test("the countdown and date filter use the same Seoul calendar day", () => {
     closingLabel(deadline, Date.parse("2027-01-01T15:00:00Z"), "ko"),
     "오늘 마감",
   );
-  assert.equal(closingLabel(deadline, Date.parse(deadline), "ko"), "신청 마감");
+  assert.equal(closingLabel(deadline, Date.parse(deadline), "ko"), "마감됨");
 });

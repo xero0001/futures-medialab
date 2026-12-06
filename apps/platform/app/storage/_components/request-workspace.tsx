@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@montage-ui/core";
 import { ActionButton } from "@futures-medialab/ui/action-button";
 import { InvitationInbox, InvitationResponseActions } from "./invitation-inbox";
 import {
@@ -25,7 +26,6 @@ import {
   Paperclip,
   Plus,
   RefreshCw,
-  Search,
   Send,
   X,
 } from "lucide-react";
@@ -898,27 +898,34 @@ export function RequestWorkspace({
       <div className={invitations ? undefined : "cwr-layout"}>
         {!invitations && (
           <section
-            className="cw-panel cwr-inbox"
+            className={audience === "agency" ? "cwr-inbox" : "cw-panel cwr-inbox"}
             aria-label={t("Request list", "요청 목록", "请求列表")}
           >
             <form
               className="cwr-search"
+              role="search"
               onSubmit={(event) => {
                 event.preventDefault();
                 setAppliedQuery(query.trim());
                 setPage(1);
               }}
             >
-              <label className="cwr-search-input">
-                <Search size={18} aria-hidden="true" />
-                <BrandInput
-                  aria-label={t("Search requests", "요청 검색", "搜索请求")}
-                  placeholder={t("Search requests", "요청 검색", "搜索请求")}
-                  maxLength={160}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
+              <SearchField
+                data-fm-control="search"
+                width="100%"
+                size="medium"
+                variant="outlined"
+                aria-label={t("Search requests", "요청 검색", "搜索请求")}
+                placeholder={t("Search requests", "요청 검색", "搜索请求")}
+                maxLength={160}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onReset={() => {
+                  setQuery("");
+                  setAppliedQuery("");
+                  setPage(1);
+                }}
+              />
               <BrandButton type="submit" className="cw-button" disabled={busy}>
                 {t("Search", "검색", "搜索")}
               </BrandButton>

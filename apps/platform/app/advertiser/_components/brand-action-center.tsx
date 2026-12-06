@@ -119,7 +119,7 @@ export function BrandActionCenter({
       "Proposal valid until",
       "提案有效期",
     ),
-    content: t("콘텐츠 마감", "Content deadline", "内容截止日期"),
+    content: t("마감", "Deadline", "截止日期"),
     reply: t("요청 처리 목표일", "Request target date", "请求目标日期"),
     payment: t("납부 기한", "Payment due", "付款期限"),
     proposal: t("제안 예정", "Proposal due", "预计提案"),

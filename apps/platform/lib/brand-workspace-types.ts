@@ -24,6 +24,7 @@ export type BrandCampaignBrief = {
 };
 export type BrandCampaign = CampaignArtwork & {
   isDemo: boolean;
+  recruitedCount: number;
   recruitmentTarget: number | null;
   id: string;
   title: string;

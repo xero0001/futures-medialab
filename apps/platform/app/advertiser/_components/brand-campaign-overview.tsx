@@ -65,7 +65,7 @@ export function BrandCampaignOverview({
       "提案有效期",
     ),
     recruitment: t("모집 마감", "Recruitment closes", "招募截止"),
-    content: t("콘텐츠 마감", "Content deadline", "内容截止日期"),
+    content: t("마감", "Deadline", "截止日期"),
   };
   const dateFormat = new Intl.DateTimeFormat(
     locale === "zh" ? "zh-CN" : locale,

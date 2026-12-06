@@ -8,7 +8,7 @@ import type { AgencyAssignedCampaign, AgencyProjectsResponse, AgencyProjectStage
 import type { Locale } from "../_components/landing-copy";
 import { productionDate, productionText } from "../_components/workspace/production-shared";
 import { StatusBadge, type StatusTone } from "../_components/workspace/status-badge";
-import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, type CampaignColumns } from "../_components/workspace/campaign-card";
+import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, useCampaignClock, type CampaignColumns } from "../_components/workspace/campaign-card";
 import styles from "./agency-projects-overview.module.css";
 
 type Copy = ReturnType<typeof productionText>;
@@ -33,6 +33,7 @@ export function AgencyProjectIdentity({ project, locale, heading = "h3" }: { pro
 export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExplore }: { data: AgencyProjectsResponse; locale: Locale; onOpen: (project: AgencyAssignedCampaign, stage: AgencyProjectStage) => void; onRefresh: () => void; onExplore: () => void }) {
   const t = productionText(locale);
   const [search, setSearch] = useState("");
+  const now = useCampaignClock();
   const [columns, setColumns] = useState<CampaignColumns>(3);
   const [filter, setFilter] = useState("all");
   const projects = data.projects.filter(project => (filter === "all" || (filter === "active" ? !project.isClosed : project.isClosed)) && `${project.campaignTitle} ${project.gameName ?? ""} ${project.platforms.join(" ")}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
@@ -226,8 +227,7 @@ export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExpl
                 meta={
                   <>
                     {project.contentDeadline ? (
-                      <CampaignDeadline value={project.contentDeadline}>
-                        {t("콘텐츠 마감", "Content due", "内容截止")}{" "}
+                      <CampaignDeadline value={project.contentDeadline} now={now} locale={locale}>
                         {productionDate(project.contentDeadline, locale)}
                       </CampaignDeadline>
                     ) : (

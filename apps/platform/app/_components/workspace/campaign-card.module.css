@@ -125,6 +125,10 @@
   font-size: 13px;
   font-weight: 600;
 }
+.deadline[data-expired="true"] {
+  background: #fff0f0;
+  color: #a52b30;
+}
 .progress {
   display: inline-grid;
   gap: 3px;

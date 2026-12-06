@@ -185,7 +185,10 @@ function fixture(options = {}) {
       findMany: async ({ where, select, take }) => {
         store.reads++;
         assert.equal(where.brandOrganizationId, "brand-own");
-        assert.equal(select.applications, undefined);
+        assert.deepEqual(select.applications.where.campaign, { type: "OPEN_BIDDING" });
+        assert.deepEqual(Object.keys(select.applications.select).sort(), ["creators", "rows"]);
+        for (const relation of Object.values(select.applications.select))
+          assert.deepEqual(relation.select, { creatorId: true });
         return store.campaigns
           .filter((row) => matchesCampaign(row, where))
           .slice(0, take);
@@ -206,6 +209,7 @@ function fixture(options = {}) {
         const row = {
           id: `campaign-${store.campaigns.length + 1}`,
           categories: [],
+          applications: [],
           applicationDeadline: null,
           contentDeadline: null,
           createdAt: timestamp(),
@@ -504,7 +508,7 @@ test("draft saves and edits do not submit an intake; submission checks current v
   );
 });
 
-test("brand read allowlists omit internal metadata and never query supplier material", async () => {
+test("brand responses omit internal metadata and supplier records", async () => {
   const { api, store } = fixture();
   const created = await (
     await api.mutateBrandCampaign(request(input()))
@@ -615,7 +619,7 @@ test("campaign artwork exposes only approved local demo assets, never arbitrary 
   assert.equal((await read()).coverImageUrl, null);
 });
 
-test("brand campaign cards use the game's demo cover and effective recruitment target", async () => {
+test("brand campaign cards expose demo artwork, the effective target, and a distinct recruited headcount", async () => {
   const { api, store } = fixture();
   await api.mutateBrandCampaign(request(input()));
   const campaign = store.campaigns[0];
@@ -627,8 +631,20 @@ test("brand campaign cards use the game's demo cover and effective recruitment t
   assert.equal(initial.coverImageUrl, "/campaign-art/agency/genshin.webp");
   assert.equal(initial.isDemo, true);
   assert.equal(initial.recruitmentTarget, campaign.requirements.brandBrief.creatorCount);
-  campaign.requirements.supplierOffer = { recruitmentTarget: 7 };
-  assert.equal((await card()).recruitmentTarget, 7);
+  assert.equal(initial.recruitedCount, 0);
+  campaign.requirements.supplierOffer = { recruitmentTarget: 3 };
+  campaign.applications = [
+    { rows: [{ creatorId: "private-creator-id" }, { creatorId: "private-creator-id" }], creators: [] },
+  ];
+  const updated = await card();
+  assert.equal(updated.recruitmentTarget, 3);
+  assert.equal(updated.recruitedCount, 1);
+  assert.ok(!JSON.stringify(updated).includes("private-creator-id"));
+  assert.equal(updated.applications, undefined);
+  campaign.applications.push({ rows: [], creators: [{ creatorId: "private-legacy-id" }] });
+  const detail = await (await api.brandCampaignDetail(request(), campaign.id)).json();
+  assert.equal(detail.campaign.recruitedCount, 2);
+  assert.ok(!JSON.stringify(detail).includes("private-legacy-id"));
   campaign.requirements.demo = false;
   assert.equal((await card()).coverImageUrl, null);
 });

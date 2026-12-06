@@ -21,6 +21,7 @@ import {
   verifyOrigin,
   workspaceBoundary,
 } from "./workspace-api";
+import { recruitedCreators, recruitedCreatorCount } from "./campaign-recruitment";
 import { campaignCardArtwork } from "./campaign-artwork";
 import { offerRecruitmentTarget } from "@futures-medialab/database/brand-intake";
 import { supplierOfferCap } from "./supplier-offer";
@@ -29,40 +30,6 @@ import type {
   AgencyCampaignBootstrap,
   BrandCampaignApplication,
 } from "./campaign-marketplace-types";
-
-const publishedProposal = {
-  publishedAt: { not: null },
-  supersededAt: null,
-  status: { not: "SUPERSEDED" },
-} satisfies Prisma.CampaignProposalWhereInput;
-const recruitedCreators = {
-  where: { status: { in: ["SUBMITTED", "SHORTLISTED", "ACCEPTED"] } },
-  select: {
-    rows: {
-      where: {
-        status: { notIn: ["DRAFT", "WITHDRAWN", "REJECTED"] },
-        OR: [
-          { status: "ACCEPTED" },
-          { application: { status: "ACCEPTED" } },
-          {
-            proposalItems: {
-              some: { status: "APPROVED", proposal: publishedProposal },
-            },
-          },
-        ],
-        proposalItems: {
-          none: { status: "REJECTED", proposal: publishedProposal },
-        },
-      },
-      select: { creatorId: true },
-    },
-    // Older accepted applications carry a roster without per-channel rows.
-    creators: {
-      where: { application: { status: "ACCEPTED", rows: { none: {} } } },
-      select: { creatorId: true },
-    },
-  },
-} satisfies Prisma.CampaignApplicationFindManyArgs;
 
 const applicationSelect = {
   id: true,
@@ -191,11 +158,7 @@ export async function agencyCampaigns(request: Request) {
                 artworkUrl: artwork.coverImageUrl,
                 gameIconUrl: artwork.gameIconUrl,
                 recruitmentTarget: offerRecruitmentTarget(requirements),
-                recruitedCount: new Set(
-                  selections.flatMap(({ rows, creators }) =>
-                    [...rows, ...creators].map(({ creatorId }) => creatorId),
-                  ),
-                ).size,
+                recruitedCount: recruitedCreatorCount(selections),
                 supplierRateCap: supplierOfferCap(requirements),
                 applicationDeadline:
                   campaign.applicationDeadline?.toISOString() ?? null,

@@ -26,6 +26,7 @@ import type { BrandProposalSummary } from "@futures-medialab/database/proposal-t
 import { getAuth } from "./auth";
 import { campaignIdSchema } from "./campaign-validation";
 import { isDemoCampaign } from "./campaign-demo";
+import { recruitedCreators, recruitedCreatorCount } from "./campaign-recruitment";
 import { campaignCardArtwork } from "./campaign-artwork";
 import { listBrandProductionItems } from "@futures-medialab/database/production";
 import type { BrandProductionItem } from "@futures-medialab/database/production-types";
@@ -97,7 +98,8 @@ const campaignSelect = {
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.CampaignSelect;
-type CampaignRow = Prisma.CampaignGetPayload<{ select: typeof campaignSelect }>;
+const campaignReadSelect = { ...campaignSelect, applications: recruitedCreators } satisfies Prisma.CampaignSelect;
+type CampaignRow = Prisma.CampaignGetPayload<{ select: typeof campaignReadSelect }>;
 const requestSelect = {
   id: true,
   title: true,
@@ -173,6 +175,7 @@ function campaignDto(
     summary: row.summary,
     ...campaignCardArtwork(row),
     isDemo: isDemoCampaign(row),
+    recruitedCount: recruitedCreatorCount(row.applications),
     recruitmentTarget: row.type === "OPEN_BIDDING" ? offerRecruitmentTarget(row.requirements) : null,
     ...(game && {
       gameName: game.title,
@@ -337,7 +340,7 @@ export function brandWorkspace(request: Request) {
             where: { brandOrganizationId: organizationId },
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             take: 101,
-            select: campaignSelect,
+            select: campaignReadSelect,
           }),
           tx.workspaceToolRequest.findMany({
             where: { organizationId },
@@ -549,7 +552,7 @@ export function brandCampaignDetail(request: Request, id: string) {
             id: parsed.data,
             brandOrganizationId: member.organizationId,
           },
-          select: campaignSelect,
+          select: campaignReadSelect,
         });
         if (!campaign) fail(404, "NOT_FOUND", "캠페인을 찾을 수 없습니다.");
         const requests = await tx.workspaceToolRequest.findMany({

@@ -103,13 +103,13 @@
   font-size: 16px;
   line-height: 24px;
 }
-.cw-montage :is(.cw-search-input, .cwr-search-input) {
+.cw-montage .cw-search-input {
   border: 0;
   padding: 0;
   box-shadow: none;
   gap: 8px;
 }
-.cw-montage :is(.cw-search-input, .cwr-search-input) > div {
+.cw-montage .cw-search-input > div {
   flex: 1;
   min-width: 0;
 }
@@ -300,11 +300,6 @@
 }
 .cw-montage .brand-select > .fmb-label {
   margin: 0;
-}
-.cw-montage .cwr-search-input input {
-  min-height: 0;
-  padding: 0;
-  border: 0;
 }
 .cw-montage .cw-range > div {
   border: 0;

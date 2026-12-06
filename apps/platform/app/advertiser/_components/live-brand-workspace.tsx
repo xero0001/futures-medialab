@@ -57,7 +57,7 @@ import { BrandActionCenter } from "./brand-action-center";
 import { useBrandActivity } from "./brand-activity-provider";
 import { BrandInbox } from "./brand-inbox";
 import { BrandCampaignOverview } from "./brand-campaign-overview";
-import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, RecruitmentDeadline, type CampaignColumns } from "../../_components/workspace/campaign-card";
+import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, RecruitmentProgress, useCampaignClock, type CampaignColumns } from "../../_components/workspace/campaign-card";
 import { BrandCampaignProgress } from "./brand-campaign-progress";
 import { BrandDocumentsPanel } from "./brand-documents-panel";
 import styles from "./live-brand-workspace.module.css";
@@ -761,7 +761,7 @@ function CampaignCards({
   compact?: boolean;
 }) {
   const t = copyFor(locale);
-  const [now] = useState(() => Date.now());
+  const now = useCampaignClock();
   const [columns, setColumns] = useState<CampaignColumns>(3);
   return (
     <section
@@ -796,29 +796,22 @@ function CampaignCards({
               status={<Status campaign={campaign} t={t} />}
               meta={
                 <>
-                  {deadline &&
-                    (recruiting && campaign.status === "RECRUITING" ? (
-                      <RecruitmentDeadline
-                        value={deadline}
-                        now={now}
-                        locale={locale}
-                      />
-                    ) : (
-                      <CampaignDeadline value={deadline}>
-                        {recruiting
-                          ? t("모집 마감", "Recruitment closes", "招募截止")
-                          : t("콘텐츠 마감", "Content due", "内容截止")}{" "}
-                        {dateLabel(deadline, locale)}
-                      </CampaignDeadline>
-                    ))}
-                  {recruiting && campaign.recruitmentTarget !== null && (
-                    <span className={styles.recruitmentTarget}>
-                      {t(
-                        `모집 목표 ${campaign.recruitmentTarget}명`,
-                        `Target: ${campaign.recruitmentTarget} creators`,
-                        `招募目标 ${campaign.recruitmentTarget} 人`,
-                      )}
-                    </span>
+                  {deadline && (
+                    <CampaignDeadline
+                      value={deadline}
+                      now={now}
+                      locale={locale}
+                      label={recruiting ? t("모집 마감", "Recruitment closes", "招募截止") : undefined}
+                    >
+                      {recruiting && campaign.status === "RECRUITING" ? null : dateLabel(deadline, locale)}
+                    </CampaignDeadline>
+                  )}
+                  {recruiting && (
+                    <RecruitmentProgress
+                      recruitedCount={campaign.recruitedCount}
+                      recruitmentTarget={campaign.recruitmentTarget}
+                      locale={locale}
+                    />
                   )}
                   <ContentApprovalProgress
                     completed={production.approved}

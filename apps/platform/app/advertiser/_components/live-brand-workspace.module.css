@@ -761,6 +761,5 @@
 
 .campaignCards { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .campaignCards > :first-child { align-self: flex-end; }
-.recruitmentTarget { font-size: 12px; font-weight: 600; color: var(--semantic-foreground-neutral-secondary); }
 .cardNext { font-weight: 500; color: var(--semantic-foreground-neutral-primary); }
 .reportLink { align-self: flex-start; }

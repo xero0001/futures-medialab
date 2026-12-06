@@ -19,10 +19,11 @@ import {
 import {
   CampaignCard,
   CampaignColumnPicker,
-  RecruitmentDeadline,
+  useCampaignClock,
+  CampaignDeadline,
   CampaignGrid,
   CampaignPlatforms,
-  CampaignProgress,
+  RecruitmentProgress,
   platformOptions,
   type CampaignColumns,
 } from "../_components/workspace/campaign-card";
@@ -71,42 +72,6 @@ const defaultFilters = {
   end: "",
   sort: "newest",
 };
-function RecruitmentProgress({
-  campaign,
-  locale,
-}: {
-  campaign: AgencyCampaign;
-  locale: Locale;
-}) {
-  const { recruitedCount, recruitmentTarget } = campaign;
-  if (recruitmentTarget === null)
-    return (
-      <span className="cwa-recruitment">
-        {agencyText(locale, "Target pending", "모집 인원 미정", "招募人数待定")}
-      </span>
-    );
-  const count = `${recruitedCount}/${recruitmentTarget}`;
-  const label = agencyText(
-    locale,
-    `${count} recruited`,
-    `${count}명 모집`,
-    `已招募 ${count} 人`,
-  );
-  return (
-    <CampaignProgress
-      completed={recruitedCount}
-      total={recruitmentTarget}
-      label={label}
-      ariaLabel={agencyText(
-        locale,
-        "Creator recruitment",
-        "크리에이터 모집 진행률",
-        "创作者招募进度",
-      )}
-    />
-  );
-}
-
 function date(value: string | null, locale: Locale) {
   return value
     ? new Intl.DateTimeFormat(locale, {
@@ -226,7 +191,7 @@ export function AgencyMarketplace({
   );
   const request = useRef<AbortController | null>(null);
   const mutationInFlight = useRef(false);
-  const [now, setNow] = useState<number | null>(null);
+  const now = useCampaignClock();
 
   const load = useCallback(() => {
     if (status !== "ACTIVE") return;
@@ -252,7 +217,6 @@ export function AgencyMarketplace({
         ) {
           setErrorCode("");
           setData(result as MarketplaceData);
-          setNow(Date.now());
         } else {
           setErrorCode("UNAVAILABLE");
           setData(null);
@@ -276,20 +240,13 @@ export function AgencyMarketplace({
 
   useEffect(() => {
     void load();
-    const onFocus = () => {
-      setNow(Date.now());
-    };
     const changed = () => {
       void load();
     };
     window.addEventListener("agency:applications-changed", changed);
-    window.addEventListener("focus", onFocus);
-    const timer = window.setInterval(onFocus, 30_000);
     return () => {
       request.current?.abort();
       window.removeEventListener("agency:applications-changed", changed);
-      window.removeEventListener("focus", onFocus);
-      window.clearInterval(timer);
     };
   }, [load]);
 
@@ -637,12 +594,10 @@ export function AgencyMarketplace({
           {offers.length ? (
             <CampaignGrid columns={columns}>
               {offers.map((campaign, index) => {
-                const expired =
-                  now !== null &&
-                  Boolean(
-                    campaign.applicationDeadline &&
-                    new Date(campaign.applicationDeadline).getTime() <= now,
-                  );
+                const expired = Boolean(
+                  campaign.applicationDeadline &&
+                  new Date(campaign.applicationDeadline).getTime() <= now,
+                );
                 return (
                   <CampaignCard
                     key={campaign.id}
@@ -663,15 +618,16 @@ export function AgencyMarketplace({
                     }
                     meta={
                       <>
-                        {campaign.applicationDeadline && now !== null && (
-                          <RecruitmentDeadline
+                        {campaign.applicationDeadline && (
+                          <CampaignDeadline
                             value={campaign.applicationDeadline}
                             now={now}
                             locale={locale}
                           />
                         )}
                         <RecruitmentProgress
-                          campaign={campaign}
+                          recruitedCount={campaign.recruitedCount}
+                          recruitmentTarget={campaign.recruitmentTarget}
                           locale={locale}
                         />
                       </>
@@ -1071,7 +1027,7 @@ function CampaignDrawer({
 }: {
   campaign: AgencyCampaign | null;
   locale: Locale;
-  now: number | null;
+  now: number;
   canManage: boolean;
   busy: boolean;
   onClose: () => void;
@@ -1088,12 +1044,10 @@ function CampaignDrawer({
     if (id && !dialog?.open) dialog?.showModal();
     else if (!id && dialog?.open) dialog.close();
   }, [id]);
-  const expired =
-    now !== null &&
-    Boolean(
-      campaign?.applicationDeadline &&
-      new Date(campaign.applicationDeadline).getTime() <= now,
-    );
+  const expired = Boolean(
+    campaign?.applicationDeadline &&
+    new Date(campaign.applicationDeadline).getTime() <= now,
+  );
   return (
     <dialog
       ref={ref}

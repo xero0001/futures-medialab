@@ -14,7 +14,7 @@ export function campaignDay(value: number | string) {
 
 export function closingLabel(deadline: string, now: number, locale: Locale) {
   if (Date.parse(deadline) <= now)
-    return { ko: "신청 마감", en: "Closed", zh: "已截止" }[locale];
+    return { ko: "마감됨", en: "Closed", zh: "已截止" }[locale];
   const days =
     (Date.parse(campaignDay(deadline)) - Date.parse(campaignDay(now))) /
     86_400_000;
