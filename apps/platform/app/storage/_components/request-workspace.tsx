@@ -1,5 +1,16 @@
 "use client";
 
+import { ActionButton } from "@futures-medialab/ui/action-button";
+import { InvitationInbox, InvitationResponseActions } from "./invitation-inbox";
+import {
+  displayDate,
+  Status,
+  statuses,
+  statusLabel,
+  type RequestStatus,
+  type Text,
+} from "./request-status";
+import invitationStyles from "./invitation-inbox.module.css";
 import { BrandButton, BrandInput, BrandTextArea } from "./brand-controls";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -21,18 +32,6 @@ import {
 import type { Locale } from "../../_components/landing-copy";
 import { BrandSelect as ProfileSelect } from "./brand-controls";
 import "./request-workspace.css";
-import {
-  StatusBadge,
-  type StatusTone,
-} from "../../_components/workspace/status-badge";
-
-const statuses = [
-  "REQUESTED",
-  "IN_PROGRESS",
-  "WAITING_BRAND",
-  "RESOLVED",
-  "CLOSED",
-] as const;
 const categories = [
   "general",
   "campaign",
@@ -43,7 +42,6 @@ const categories = [
   "brand-insight",
   "comments",
 ] as const;
-type RequestStatus = (typeof statuses)[number];
 type RequestCategory = (typeof categories)[number];
 type Attachment = {
   id: string;
@@ -52,7 +50,8 @@ type Attachment = {
   contentType: string;
   downloadUrl?: string;
 };
-type RequestRow = {
+export type RequestRow = {
+  invitationResponse?: string | null;
   id: string;
   title: string;
   tool: string;
@@ -68,7 +67,6 @@ type RequestRow = {
 };
 type RequestDetail = RequestRow & {
   description: string;
-  invitationResponse?: string | null;
   messages: {
     id: string;
     body: string;
@@ -95,19 +93,6 @@ type RequestList = {
   pageSize: number;
   campaigns: { id: string; title: string }[];
 };
-type Text = (en: string, ko: string, zh: string) => string;
-
-function statusLabel(status: string, t: Text) {
-  const labels: Record<string, string> = {
-    REQUESTED: t("Received", "접수됨", "已收到"),
-    IN_PROGRESS: t("In progress", "처리 중", "处理中"),
-    WAITING_BRAND: t("Your reply needed", "답변 필요", "等待您的回复"),
-    RESOLVED: t("Resolved", "처리 완료", "已解决"),
-    CLOSED: t("Closed", "종료", "已关闭"),
-  };
-  return labels[status] ?? status;
-}
-
 function categoryLabel(category: string, t: Text) {
   const labels: Record<string, string> = {
     invitation: t("Partner invitation", "파트너 초대", "合作邀请"),
@@ -153,36 +138,10 @@ function eventLabel(event: RequestDetail["events"][number], t: Text) {
   return event.detail;
 }
 
-function displayDate(value: string, locale: Locale, withTime = false) {
-  return new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    ...(withTime
-      ? { hour: "2-digit" as const, minute: "2-digit" as const }
-      : {}),
-  }).format(new Date(value));
-}
-
 function fileSize(size: number) {
   return size >= 1024 * 1024
     ? `${(size / 1024 / 1024).toFixed(1)} MB`
     : `${Math.max(1, Math.round(size / 1024))} KB`;
-}
-
-function Status({ value, t }: { value: string; t: Text }) {
-  const tones: Record<string, StatusTone> = {
-    REQUESTED: "neutral",
-    IN_PROGRESS: "blue",
-    WAITING_BRAND: "amber",
-    RESOLVED: "green",
-    CLOSED: "neutral",
-  };
-  return (
-    <StatusBadge tone={tones[value] ?? "neutral"}>
-      {statusLabel(value, t)}
-    </StatusBadge>
-  );
 }
 
 function Files({ attachments }: { attachments: Attachment[] }) {
@@ -250,12 +209,14 @@ export function RequestWorkspace({
   refreshKey,
   audience = "brand",
   invitations = false,
+  canEdit = true,
 }: {
   locale: Locale;
   onChanged?: () => void;
   refreshKey?: number;
   audience?: "brand" | "agency";
   invitations?: boolean;
+  canEdit?: boolean;
 }) {
   const searchParams = useSearchParams();
   const apiBase =
@@ -277,7 +238,7 @@ export function RequestWorkspace({
       : (searchParams.get("request") ?? searchParams.get("invitation")),
   );
   const [detail, setDetail] = useState<RequestDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(Boolean(selectedId));
   const [detailError, setDetailError] = useState("");
   const [compose, setCompose] = useState(
     searchParams.get("compose") === "1" ||
@@ -301,6 +262,15 @@ export function RequestWorkspace({
   const titleRef = useRef<HTMLInputElement>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const inboxHeading = useRef<HTMLHeadingElement>(null);
+  const invitationId =
+    searchParams.get("invitation") ??
+    (searchParams.get("request") === "new"
+      ? null
+      : searchParams.get("request"));
+
+  // Browser history can change the invitation without a list click. Drafts belong to one detail.
+  if (invitations && selectedId !== invitationId) resetSelection(invitationId);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -365,6 +335,8 @@ export function RequestWorkspace({
         if (!response.ok) throw new Error("detail");
         const result = (await response.json()) as { request: RequestDetail };
         if (controller.signal.aborted) return;
+        if (invitations && result.request.tool !== "invitation")
+          throw new Error("detail");
         setDetail(result.request);
         setAttachments(result.request.pendingAttachments ?? []);
       })
@@ -384,7 +356,7 @@ export function RequestWorkspace({
         if (!controller.signal.aborted) setDetailLoading(false);
       });
     return () => controller.abort();
-  }, [selectedId, revision, locale, apiBase]);
+  }, [selectedId, revision, locale, apiBase, invitations]);
 
   useEffect(() => {
     if (compose) titleRef.current?.focus();
@@ -434,17 +406,37 @@ export function RequestWorkspace({
     );
   }
 
-  function chooseRequest(id: string) {
+  function resetSelection(id: string | null) {
     setSelectedId(id);
+    setDetailLoading(Boolean(id));
+    setDetailError("");
     setDetail(null);
     setReply("");
     setAttachments([]);
     setReopening(false);
     setReopenReason("");
     setNotice("");
-    requestAnimationFrame(() =>
-      detailHeading.current?.focus({ preventScroll: true }),
-    );
+  }
+
+  function chooseRequest(id: string | null) {
+    if (id && id === selectedId) {
+      detailHeading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (invitations) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("request");
+      if (id) url.searchParams.set("invitation", id);
+      else url.searchParams.delete("invitation");
+      window.history.pushState(null, "", url);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      resetSelection(id);
+    }
+    requestAnimationFrame(() => {
+      const heading = id ? detailHeading.current : inboxHeading.current;
+      heading?.focus({ preventScroll: true });
+    });
   }
 
   async function respondInvitation(
@@ -452,6 +444,7 @@ export function RequestWorkspace({
   ) {
     if (!detail || busy) return;
     setBusy(true);
+    setNotice("");
     setDetailError("");
     try {
       await checked(
@@ -469,9 +462,16 @@ export function RequestWorkspace({
       setReply("");
       setRevision((v) => v + 1);
       setNotice(t("Reply sent.", "회신을 전달했습니다.", "回复已发送。"));
+      onChanged?.();
     } catch (error) {
       setDetailError(
-        error instanceof Error ? error.message : "회신하지 못했습니다.",
+        error instanceof Error
+          ? error.message
+          : t(
+              "Could not send your reply.",
+              "회신하지 못했습니다.",
+              "无法发送回复。",
+            ),
       );
     } finally {
       setBusy(false);
@@ -701,45 +701,103 @@ export function RequestWorkspace({
     Math.ceil((data?.total ?? 0) / (data?.pageSize ?? 20)),
   );
   const activeDetail = detail?.id === selectedId ? detail : null;
+  const detailLabel = invitations
+    ? t("Invitation details", "초대 상세", "邀请详情")
+    : t("Request details", "요청 상세", "请求详情");
+
+  if (invitations && !selectedId) {
+    return (
+      <InvitationInbox
+        headingRef={inboxHeading}
+        locale={locale}
+        t={t}
+        items={data?.items ?? []}
+        total={data?.total ?? 0}
+        loading={loading}
+        error={Boolean(error)}
+        query={query}
+        status={status}
+        filtered={Boolean(appliedQuery || status !== "all")}
+        page={page}
+        pages={pages}
+        onPage={setPage}
+        onQuery={setQuery}
+        onSearch={(value) => {
+          setAppliedQuery(value.trim());
+          setPage(1);
+        }}
+        onStatus={(value) => {
+          setStatus(value);
+          setPage(1);
+        }}
+        onReset={() => {
+          setQuery("");
+          setAppliedQuery("");
+          setStatus("all");
+          setPage(1);
+        }}
+        onRefresh={() => {
+          setRevision((value) => value + 1);
+          onChanged?.();
+        }}
+        onSelect={chooseRequest}
+      />
+    );
+  }
 
   return (
-    <div className="cwr-workspace">
-      <div className="cwr-intro">
-        <p>
-          {t(
-            "Keep campaign questions, files and operations replies in one place.",
-            "캠페인 문의부터 자료 전달, 운영팀 답변까지 한곳에서 확인하세요.",
-            "在同一处管理推广咨询、资料及运营团队回复。",
-          )}
-        </p>
-        <BrandButton
-          className="cw-button cw-button-primary"
-          type="button"
+    <div
+      className={`cwr-workspace${invitations ? " " + invitationStyles.detailView : ""}`}
+    >
+      {invitations ? (
+        <ActionButton
+          intent="text"
           disabled={busy}
-          aria-expanded={compose}
-          onClick={() => setCompose(!compose)}
+          onClick={() => chooseRequest(null)}
         >
-          {compose ? (
-            <X size={18} aria-hidden="true" />
-          ) : (
-            <Plus size={18} aria-hidden="true" />
-          )}
-          {compose
-            ? t("Cancel", "취소", "取消")
-            : t("New inquiry", "새 문의", "新建咨询")}
-        </BrandButton>
-      </div>
-      <div className="cwr-delivery-note">
-        <MessageSquareText size={19} aria-hidden="true" />
-        <span>
-          {t(
-            "Use inquiries to share questions and supporting files. Review proposals and content in their campaign screens.",
-            "문의에서는 질문과 보완 자료를 전달합니다. 제안 승인과 콘텐츠 검수는 해당 캠페인 화면에서 진행하세요.",
-            "在咨询中提交问题和补充资料。提案审批及内容审核请前往对应活动页面。",
-          )}
-        </span>
-      </div>
-      {error && (
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t("Back to invitations", "초대 목록으로", "返回邀请列表")}
+        </ActionButton>
+      ) : (
+        <>
+          <div className="cwr-intro">
+            <p>
+              {t(
+                "Keep campaign questions, files and operations replies in one place.",
+                "캠페인 문의부터 자료 전달, 운영팀 답변까지 한곳에서 확인하세요.",
+                "在同一处管理推广咨询、资料及运营团队回复。",
+              )}
+            </p>
+            <BrandButton
+              className="cw-button cw-button-primary"
+              type="button"
+              disabled={busy}
+              aria-expanded={compose}
+              onClick={() => setCompose(!compose)}
+            >
+              {compose ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <Plus size={18} aria-hidden="true" />
+              )}
+              {compose
+                ? t("Cancel", "취소", "取消")
+                : t("New inquiry", "새 문의", "新建咨询")}
+            </BrandButton>
+          </div>
+          <div className="cwr-delivery-note">
+            <MessageSquareText size={19} aria-hidden="true" />
+            <span>
+              {t(
+                "Use inquiries to share questions and supporting files. Review proposals and content in their campaign screens.",
+                "문의에서는 질문과 보완 자료를 전달합니다. 제안 승인과 콘텐츠 검수는 해당 캠페인 화면에서 진행하세요.",
+                "在咨询中提交问题和补充资料。提案审批及内容审核请前往对应活动页面。",
+              )}
+            </span>
+          </div>
+        </>
+      )}
+      {!invitations && error && (
         <div className="cw-error" role="alert">
           {error}
         </div>
@@ -749,7 +807,7 @@ export function RequestWorkspace({
           <Check size={18} aria-hidden="true" /> {notice}
         </div>
       )}
-      {compose && (
+      {!invitations && compose && (
         <section
           className="cw-panel cwr-compose"
           aria-labelledby="request-create-heading"
@@ -837,158 +895,168 @@ export function RequestWorkspace({
           </form>
         </section>
       )}
-      <div className="cwr-layout">
-        <section
-          className="cw-panel cwr-inbox"
-          aria-label={t("Request list", "요청 목록", "请求列表")}
-        >
-          <form
-            className="cwr-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setAppliedQuery(query.trim());
-              setPage(1);
-            }}
+      <div className={invitations ? undefined : "cwr-layout"}>
+        {!invitations && (
+          <section
+            className="cw-panel cwr-inbox"
+            aria-label={t("Request list", "요청 목록", "请求列表")}
           >
-            <label className="cwr-search-input">
-              <Search size={18} aria-hidden="true" />
-              <BrandInput
-                aria-label={t("Search requests", "요청 검색", "搜索请求")}
-                placeholder={t("Search requests", "요청 검색", "搜索请求")}
-                maxLength={160}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <BrandButton type="submit" className="cw-button" disabled={busy}>
-              {t("Search", "검색", "搜索")}
-            </BrandButton>
-          </form>
-          <ProfileSelect
-            id="request-filter-status"
-            label={t("Status", "진행 상태", "状态")}
-            placeholder=""
-            value={status}
-            onChange={(value) => {
-              setStatus(value);
-              setPage(1);
-            }}
-            options={[
-              {
-                value: "all",
-                label: t("All statuses", "전체 상태", "全部状态"),
-              },
-              ...statuses.map((value) => ({
-                value,
-                label: statusLabel(value, t),
-              })),
-            ]}
-          />
-          <div className="cwr-list-heading">
-            <span>
-              {t(
-                `${data?.total ?? 0} requests`,
-                `총 ${data?.total ?? 0}건`,
-                `共 ${data?.total ?? 0} 个请求`,
-              )}
-            </span>
-            <button
-              type="button"
-              className="cwr-icon-button"
-              aria-label={t("Refresh requests", "요청 새로고침", "刷新请求")}
-              disabled={busy || loading}
-              onClick={() => {
-                setRevision((value) => value + 1);
-                onChanged?.();
+            <form
+              className="cwr-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setAppliedQuery(query.trim());
+                setPage(1);
               }}
             >
-              <RefreshCw size={17} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="cwr-list" aria-busy={loading}>
-            {loading ? (
-              <div className="cwr-empty" role="status">
-                {t("Loading requests…", "요청을 불러오는 중…", "正在加载请求…")}
-              </div>
-            ) : !data?.items.length ? (
-              <div className="cwr-empty">
-                <Inbox size={32} aria-hidden="true" />
-                <strong>
-                  {t("No requests found", "요청이 없습니다", "暂无请求")}
-                </strong>
-                <p>
+              <label className="cwr-search-input">
+                <Search size={18} aria-hidden="true" />
+                <BrandInput
+                  aria-label={t("Search requests", "요청 검색", "搜索请求")}
+                  placeholder={t("Search requests", "요청 검색", "搜索请求")}
+                  maxLength={160}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <BrandButton type="submit" className="cw-button" disabled={busy}>
+                {t("Search", "검색", "搜索")}
+              </BrandButton>
+            </form>
+            <ProfileSelect
+              id="request-filter-status"
+              label={t("Status", "진행 상태", "状态")}
+              placeholder=""
+              value={status}
+              onChange={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
+              options={[
+                {
+                  value: "all",
+                  label: t("All statuses", "전체 상태", "全部状态"),
+                },
+                ...statuses.map((value) => ({
+                  value,
+                  label: statusLabel(value, t),
+                })),
+              ]}
+            />
+            <div className="cwr-list-heading">
+              <span>
+                {t(
+                  `${data?.total ?? 0} requests`,
+                  `총 ${data?.total ?? 0}건`,
+                  `共 ${data?.total ?? 0} 个请求`,
+                )}
+              </span>
+              <button
+                type="button"
+                className="cwr-icon-button"
+                aria-label={t("Refresh requests", "요청 새로고침", "刷新请求")}
+                disabled={busy || loading}
+                onClick={() => {
+                  setRevision((value) => value + 1);
+                  onChanged?.();
+                }}
+              >
+                <RefreshCw size={17} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="cwr-list" aria-busy={loading}>
+              {loading ? (
+                <div className="cwr-empty" role="status">
                   {t(
-                    "Create a request, or try another filter.",
-                    "새 요청을 작성하거나 검색 조건을 변경해 주세요.",
-                    "请创建请求或更改筛选条件。",
+                    "Loading requests…",
+                    "요청을 불러오는 중…",
+                    "正在加载请求…",
                   )}
-                </p>
-              </div>
-            ) : (
-              data.items.map((item) => (
-                <button
-                  className={`cwr-list-item${selectedId === item.id ? " is-selected" : ""}`}
-                  type="button"
-                  disabled={busy}
-                  key={item.id}
-                  aria-pressed={selectedId === item.id}
-                  onClick={() => chooseRequest(item.id)}
-                >
-                  <div>
-                    <Status value={item.status} t={t} />
-                    <span className="cwr-category">
-                      {categoryLabel(item.tool, t)}
-                    </span>
-                  </div>
-                  <strong>{item.title}</strong>
-                  {item.campaignTitle && (
-                    <span className="cwr-campaign-name">
-                      {item.campaignTitle}
-                    </span>
-                  )}
-                  <time dateTime={item.updatedAt}>
-                    {t("Updated", "최근 변경", "更新于")}{" "}
-                    {displayDate(item.updatedAt, locale)}
-                  </time>
-                </button>
-              ))
-            )}
-          </div>
-          <div className="cwr-pagination">
-            <button
-              type="button"
-              className="cwr-icon-button"
-              aria-label={t("Previous page", "이전 페이지", "上一页")}
-              disabled={busy || loading || page <= 1}
-              onClick={() => setPage((value) => value - 1)}
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-            </button>
-            <span>
-              {page} / {pages}
-            </span>
-            <button
-              type="button"
-              className="cwr-icon-button"
-              aria-label={t("Next page", "다음 페이지", "下一页")}
-              disabled={busy || loading || page >= pages}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
+                </div>
+              ) : !data?.items.length ? (
+                <div className="cwr-empty">
+                  <Inbox size={32} aria-hidden="true" />
+                  <strong>
+                    {t("No requests found", "요청이 없습니다", "暂无请求")}
+                  </strong>
+                  <p>
+                    {t(
+                      "Create a request, or try another filter.",
+                      "새 요청을 작성하거나 검색 조건을 변경해 주세요.",
+                      "请创建请求或更改筛选条件。",
+                    )}
+                  </p>
+                </div>
+              ) : (
+                data.items.map((item) => (
+                  <button
+                    className={`cwr-list-item${selectedId === item.id ? " is-selected" : ""}`}
+                    type="button"
+                    disabled={busy}
+                    key={item.id}
+                    aria-pressed={selectedId === item.id}
+                    onClick={() => chooseRequest(item.id)}
+                  >
+                    <div>
+                      <Status value={item.status} t={t} />
+                      <span className="cwr-category">
+                        {categoryLabel(item.tool, t)}
+                      </span>
+                    </div>
+                    <strong>{item.title}</strong>
+                    {item.campaignTitle && (
+                      <span className="cwr-campaign-name">
+                        {item.campaignTitle}
+                      </span>
+                    )}
+                    <time dateTime={item.updatedAt}>
+                      {t("Updated", "최근 변경", "更新于")}{" "}
+                      {displayDate(item.updatedAt, locale)}
+                    </time>
+                  </button>
+                ))
+              )}
+            </div>
+            <div className="cwr-pagination">
+              <button
+                type="button"
+                className="cwr-icon-button"
+                aria-label={t("Previous page", "이전 페이지", "上一页")}
+                disabled={busy || loading || page <= 1}
+                onClick={() => setPage((value) => value - 1)}
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+              </button>
+              <span>
+                {page} / {pages}
+              </span>
+              <button
+                type="button"
+                className="cwr-icon-button"
+                aria-label={t("Next page", "다음 페이지", "下一页")}
+                disabled={busy || loading || page >= pages}
+                onClick={() => setPage((value) => value + 1)}
+              >
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+        )}
         <section
           className="cw-panel cwr-detail"
-          aria-label={t("Request details", "요청 상세", "请求详情")}
+          aria-label={detailLabel}
           aria-busy={detailLoading}
         >
           <h2
-            className={!selectedId ? "cwr-visually-hidden" : "cwr-detail-label"}
+            className={
+              invitations || !selectedId
+                ? "cwr-visually-hidden"
+                : "cwr-detail-label"
+            }
             ref={detailHeading}
             tabIndex={-1}
           >
-            {t("Request details", "요청 상세", "请求详情")}
+            {detailLabel}
           </h2>
           {detailError && (
             <div className="cw-error" role="alert">
@@ -1021,46 +1089,19 @@ export function RequestWorkspace({
             <>
               <div className="cwr-detail-header">
                 <div>
-                  <Status value={activeDetail.status} t={t} />
-                  <span className="cwr-category">
-                    {categoryLabel(activeDetail.tool, t)}
-                  </span>
+                  <Status
+                    value={activeDetail.status}
+                    t={t}
+                    invitation={invitations}
+                  />
+                  {!invitations && (
+                    <span className="cwr-category">
+                      {categoryLabel(activeDetail.tool, t)}
+                    </span>
+                  )}
                 </div>
                 <h3>{activeDetail.title}</h3>
               </div>
-              {audience === "agency" &&
-                activeDetail.tool === "invitation" &&
-                !["CLOSED", "RESOLVED"].includes(activeDetail.status) && (
-                  <div className="cwr-intro">
-                    <p>
-                      {activeDetail.invitationResponse
-                        ? ({
-                            accepted: "참여 가능으로 회신했습니다.",
-                            negotiating: "조건 협의로 회신했습니다.",
-                            declined: "참여 불가로 회신했습니다.",
-                          }[activeDetail.invitationResponse] ?? "")
-                        : "참여 가능 여부를 회신해 주세요. 최종 조건은 공식 제안에서 확정됩니다."}
-                    </p>
-                    <BrandButton
-                      disabled={busy}
-                      onClick={() => void respondInvitation("accepted")}
-                    >
-                      참여 가능
-                    </BrandButton>
-                    <BrandButton
-                      disabled={busy}
-                      onClick={() => void respondInvitation("negotiating")}
-                    >
-                      조건 협의
-                    </BrandButton>
-                    <BrandButton
-                      disabled={busy}
-                      onClick={() => void respondInvitation("declined")}
-                    >
-                      참여 불가
-                    </BrandButton>
-                  </div>
-                )}
               <dl className="cwr-metadata">
                 <div>
                   <dt>{t("Campaign", "캠페인", "推广活动")}</dt>
@@ -1077,7 +1118,11 @@ export function RequestWorkspace({
                   </dd>
                 </div>
                 <div>
-                  <dt>{t("Received", "접수일", "提交日期")}</dt>
+                  <dt>
+                    {invitations
+                      ? t("Received", "수신일", "收件日期")
+                      : t("Received", "접수일", "提交日期")}
+                  </dt>
                   <dd>{displayDate(activeDetail.createdAt, locale)}</dd>
                 </div>
                 <div>
@@ -1090,7 +1135,11 @@ export function RequestWorkspace({
                 </div>
               </dl>
               <div className="cwr-description">
-                <h4>{t("Original request", "접수 내용", "请求内容")}</h4>
+                <h4>
+                  {invitations
+                    ? t("Invitation brief", "초대 내용", "邀请内容")
+                    : t("Original request", "접수 내용", "请求内容")}
+                </h4>
                 <p>
                   {activeDetail.description ||
                     t(
@@ -1100,6 +1149,18 @@ export function RequestWorkspace({
                     )}
                 </p>
               </div>
+              {audience === "agency" && activeDetail.tool === "invitation" && (
+                <InvitationResponseActions
+                  response={activeDetail.invitationResponse}
+                  open={
+                    canEdit &&
+                    !["CLOSED", "RESOLVED"].includes(activeDetail.status)
+                  }
+                  busy={busy}
+                  onRespond={respondInvitation}
+                  t={t}
+                />
+              )}
               <div className="cwr-conversation">
                 <h4>
                   {t("Replies & materials", "답변·자료 내역", "回复与资料记录")}
@@ -1107,11 +1168,17 @@ export function RequestWorkspace({
                 {activeDetail.messages.filter((message) => !message.internal)
                   .length === 0 ? (
                   <p className="cwr-muted">
-                    {t(
-                      "The operations team has received your request. Replies will appear here.",
-                      "운영팀에 요청이 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있습니다.",
-                      "运营团队已收到您的请求，回复将显示在此处。",
-                    )}
+                    {invitations
+                      ? t(
+                          "No replies yet.",
+                          "아직 주고받은 메시지가 없습니다.",
+                          "暂无消息。",
+                        )
+                      : t(
+                          "The operations team has received your request. Replies will appear here.",
+                          "운영팀에 요청이 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있습니다.",
+                          "运营团队已收到您的请求，回复将显示在此处。",
+                        )}
                   </p>
                 ) : (
                   activeDetail.messages
@@ -1142,13 +1209,19 @@ export function RequestWorkspace({
                     ))
                 )}
               </div>
-              {activeDetail.status === "CLOSED" ? (
+              {!canEdit ? null : activeDetail.status === "CLOSED" ? (
                 <p className="cwr-delivery-note">
-                  {t(
-                    "This request is closed. For further help, create a new request.",
-                    "종료된 요청입니다. 추가 도움이 필요하면 새 요청을 등록해 주세요.",
-                    "此请求已关闭，如需更多帮助请创建新请求。",
-                  )}
+                  {invitations
+                    ? t(
+                        "This invitation is closed.",
+                        "종료된 초대입니다.",
+                        "此邀请已关闭。",
+                      )
+                    : t(
+                        "This request is closed. For further help, create a new request.",
+                        "종료된 요청입니다. 추가 도움이 필요하면 새 요청을 등록해 주세요.",
+                        "此请求已关闭，如需更多帮助请创建新请求。",
+                      )}
                 </p>
               ) : (
                 <>
@@ -1321,8 +1394,9 @@ export function RequestWorkspace({
                   )}
                 </>
               )}
-              {(activeDetail.status === "RESOLVED" ||
-                activeDetail.status === "CLOSED") &&
+              {canEdit &&
+                (activeDetail.status === "RESOLVED" ||
+                  activeDetail.status === "CLOSED") &&
                 attachments.length > 0 && (
                   <div className="cwr-reply">
                     <h4>

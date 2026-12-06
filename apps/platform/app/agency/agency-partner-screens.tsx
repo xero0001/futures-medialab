@@ -714,12 +714,13 @@ function CreatorEditor({
 }
 
 export function AgencyInvitationsScreen() {
-  const { locale, refresh } = useAgencyPlanning();
+  const { locale, refresh, canEdit } = useAgencyPlanning();
   return (
     <RequestWorkspace
       locale={locale}
       audience="agency"
       invitations
+      canEdit={canEdit}
       onChanged={() => void refresh()}
     />
   );
