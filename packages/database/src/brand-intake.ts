@@ -12,6 +12,29 @@ const dateOnly = z
       parsed.toISOString().slice(0, 10) === value
     );
   });
+export const recruitmentCountSchema = z.number().int().min(1).max(100);
+
+const recruitmentFields = z.object({
+  supplierOffer: z
+    .object({ recruitmentTarget: recruitmentCountSchema })
+    .nullable()
+    .catch(null),
+  brandBrief: z
+    .object({ creatorCount: recruitmentCountSchema })
+    .nullable()
+    .catch(null),
+});
+
+export function offerRecruitmentTarget(requirements: unknown): number | null {
+  const fields = recruitmentFields.safeParse(requirements);
+  if (!fields.success) return null;
+  return (
+    fields.data.supplierOffer?.recruitmentTarget ??
+    fields.data.brandBrief?.creatorCount ??
+    null
+  );
+}
+
 export const brandBriefSchema = z.object({
   // Older briefs and delegated intakes may not have a separate game name.
   gameId: z.string().regex(/^[a-zA-Z0-9_-]+$/).max(120).nullable().default(null),
@@ -20,7 +43,7 @@ export const brandBriefSchema = z.object({
   genre: z.string().trim().min(1).max(120),
   goal: z.string().trim().min(1).max(1000),
   contentFormat: z.string().trim().min(1).max(160),
-  creatorCount: z.number().int().min(1).max(100),
+  creatorCount: recruitmentCountSchema,
   desiredDate: dateOnly,
   note: z.string().trim().max(2000).default(""),
   compositionPreference: z

@@ -29,14 +29,8 @@ import {
   type FormEvent,
 } from "react";
 import { ArrowUpRight, Building2, RefreshCw, Search, X } from "lucide-react";
-import type { AdminAction, Bootstrap, CampaignDetail } from "../lib/types";
+import type { AdminOperation, Bootstrap, CampaignDetail } from "../lib/types";
 
-type Operation = {
-  action: AdminAction;
-  id: string;
-  title: string;
-  message: string;
-};
 const descriptions: Record<Tab, string> = {
   intake: "브랜드가 전달한 브리프를 실제 의뢰자 명의로 접수합니다.",
   games: "언어별 공식 게임명과 썸네일, 브랜드 검색 공개 상태를 관리합니다.",
@@ -99,11 +93,11 @@ function ConfirmOperation({
   onClose,
   onSubmit,
 }: {
-  operation: Operation | null;
+  operation: AdminOperation | null;
   busy: boolean;
   error: string;
   onClose: () => void;
-  onSubmit: (reason: string) => void;
+  onSubmit: (reason: string, recruitmentTarget?: number) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -112,7 +106,13 @@ function ConfirmOperation({
   }, [operation]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSubmit(String(new FormData(event.currentTarget).get("reason") ?? ""));
+    const form = new FormData(event.currentTarget);
+    onSubmit(
+      String(form.get("reason") ?? ""),
+      form.has("recruitmentTarget")
+        ? Number(form.get("recruitmentTarget"))
+        : undefined,
+    );
   }
   return (
     <dialog
@@ -143,6 +143,20 @@ function ConfirmOperation({
             </AdminButton>
           </div>
           <p>{operation.message}</p>
+          {operation.recruitmentTarget !== undefined && (
+            <label>
+              모집 인원 (명)
+              <input
+                name="recruitmentTarget"
+                type="number"
+                min={1}
+                max={100}
+                required
+                defaultValue={operation.recruitmentTarget ?? ""}
+                disabled={busy}
+              />
+            </label>
+          )}
           {error && (
             <p role="alert" className="admin-alert error">
               {error}
@@ -205,7 +219,7 @@ export function AdminConsole({
     null,
   );
   const [detailLoading, setDetailLoading] = useState(false);
-  const [operation, setOperation] = useState<Operation | null>(null);
+  const [operation, setOperation] = useState<AdminOperation | null>(null);
   const [requestRefresh, setRequestRefresh] = useState(0);
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -346,7 +360,7 @@ export function AdminConsole({
   function changeSection(target: CampaignSection) {
     applyLocation({ ...locationRef.current, section: target });
   }
-  async function mutate(reason: string) {
+  async function mutate(reason: string, recruitmentTarget?: number) {
     if (!operation || busy) return;
     setBusy(true);
     setError("");
@@ -359,6 +373,7 @@ export function AdminConsole({
           action: operation.action,
           id: operation.id,
           reason,
+          recruitmentTarget,
         }),
       });
       setNotice(`${operation.title} 처리 완료`);
@@ -667,7 +682,7 @@ export function AdminConsole({
         onClose={() => {
           if (!busy) setOperation(null);
         }}
-        onSubmit={(reason) => void mutate(reason)}
+        onSubmit={mutate}
       />
     </AdminShell>
   );

@@ -23,6 +23,8 @@ export type AgencyCampaign = {
   followerMin: number | null;
   followerMax: number | null;
   supplierRateCap: string | null;
+  recruitedCount: number;
+  recruitmentTarget: number | null;
   currency: string;
   applicationDeadline: string | null;
   publishedAt: string | null;

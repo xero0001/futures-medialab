@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  offerRecruitmentTarget,
+  recruitmentCountSchema,
+} from "@futures-medialab/database/brand-intake";
 import { z } from "zod";
 import { getDatabase, Prisma } from "@futures-medialab/database";
 import {
@@ -15,6 +19,7 @@ const id = z.string().regex(/^[a-zA-Z0-9_-]{1,120}$/);
 const schema = z.strictObject({
   campaignId: id,
   expectedUpdatedAt: z.iso.datetime({ offset: true }),
+  recruitmentTarget: recruitmentCountSchema.optional(),
   unitCap: z
     .string()
     .regex(/^[1-9]\d{0,9}(?:\.\d{1,2})?$/)
@@ -72,7 +77,13 @@ export function supplierOfferApi(request: Request) {
               data: {
                 requirements: {
                   ...requirements,
-                  supplierOffer: { ...offer, unitCap: input.unitCap },
+                  supplierOffer: {
+                    ...offer,
+                    unitCap: input.unitCap,
+                    ...(input.recruitmentTarget === undefined
+                      ? {}
+                      : { recruitmentTarget: input.recruitmentTarget }),
+                  },
                 } as Prisma.InputJsonValue,
               },
             });
@@ -85,6 +96,13 @@ export function supplierOfferApi(request: Request) {
                 payload: {
                   before: offer.unitCap ?? null,
                   after: input.unitCap,
+                  ...(input.recruitmentTarget === undefined
+                    ? {}
+                    : {
+                        previousRecruitmentTarget:
+                          offerRecruitmentTarget(requirements),
+                        recruitmentTarget: input.recruitmentTarget,
+                      }),
                 } as Prisma.InputJsonValue,
               },
             });
@@ -95,6 +113,7 @@ export function supplierOfferApi(request: Request) {
             currency: campaign.currency,
             unitCap: typeof offer.unitCap === "string" ? offer.unitCap : null,
             updatedAt: campaign.updatedAt.toISOString(),
+            recruitmentTarget: offerRecruitmentTarget(requirements),
             editable: ["REVIEW", "RECRUITING"].includes(campaign.status),
           };
         },

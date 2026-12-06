@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  offerRecruitmentTarget,
+  recruitmentCountSchema,
+} from "@futures-medialab/database/brand-intake";
 import { syncCampaignIntake } from "./campaign-intake";
 import {
   originalProposalDeadline,
@@ -46,6 +50,7 @@ const actionSchema = z.strictObject({
   ]),
   id: idSchema,
   reason: z.string().trim().min(2).max(1000),
+  recruitmentTarget: recruitmentCountSchema.optional(),
 });
 export function bootstrap(request: Request) {
   return boundary(async () => {
@@ -432,6 +437,7 @@ export function campaignDetail(request: Request, id: string) {
       briefUrl: safeOperationUrl(campaign.briefUrl),
       contentDeadline: campaign.contentDeadline?.toISOString() ?? null,
       requirements: campaign.requirements,
+      recruitmentTarget: offerRecruitmentTarget(campaign.requirements),
       settlementPolicy: campaign.settlementPolicy,
       managedRequest: campaign.managedRequest,
       total: campaign._count.applications,
@@ -478,6 +484,7 @@ export function action(request: Request) {
         let entityType: string;
         let before: string;
         let after: string;
+        let publishedRecruitmentTarget: number | null = null;
         const reviewedAt = new Date().toISOString();
         if (
           [
@@ -604,6 +611,21 @@ export function action(request: Request) {
             });
             if (problems.length)
               fail(409, "PUBLICATION_REQUIREMENTS", problems.join(" "));
+            if (campaign.type === "OPEN_BIDDING") {
+              const recruitmentTarget =
+                input.recruitmentTarget ?? offerRecruitmentTarget(requirements);
+              if (!recruitmentTarget)
+                fail(
+                  409,
+                  "PUBLICATION_REQUIREMENTS",
+                  "공개할 모집 인원을 입력해 주세요.",
+                );
+              requirements.supplierOffer = {
+                ...record(requirements.supplierOffer),
+                recruitmentTarget,
+              };
+              publishedRecruitmentTarget = recruitmentTarget;
+            }
             after = "RECRUITING";
             requirements.adminReview = {
               status: "APPROVED",
@@ -686,7 +708,14 @@ export function action(request: Request) {
             action: `admin.${input.action}`,
             entityType,
             entityId: input.id,
-            payload: { before, after, reason: input.reason },
+            payload: {
+              before,
+              after,
+              reason: input.reason,
+              ...(publishedRecruitmentTarget !== null && {
+                recruitmentTarget: publishedRecruitmentTarget,
+              }),
+            },
           },
         });
       },

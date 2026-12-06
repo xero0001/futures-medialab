@@ -22,12 +22,47 @@ import {
   verifyOrigin,
   workspaceBoundary,
 } from "./workspace-api";
+import { offerRecruitmentTarget } from "@futures-medialab/database/brand-intake";
 import { supplierOfferCap } from "./supplier-offer";
 import type {
   AgencyApplication,
   AgencyCampaignBootstrap,
   BrandCampaignApplication,
 } from "./campaign-marketplace-types";
+
+const publishedProposal = {
+  publishedAt: { not: null },
+  supersededAt: null,
+  status: { not: "SUPERSEDED" },
+} satisfies Prisma.CampaignProposalWhereInput;
+const recruitedCreators = {
+  where: { status: { in: ["SUBMITTED", "SHORTLISTED", "ACCEPTED"] } },
+  select: {
+    rows: {
+      where: {
+        status: { notIn: ["DRAFT", "WITHDRAWN", "REJECTED"] },
+        OR: [
+          { status: "ACCEPTED" },
+          { application: { status: "ACCEPTED" } },
+          {
+            proposalItems: {
+              some: { status: "APPROVED", proposal: publishedProposal },
+            },
+          },
+        ],
+        proposalItems: {
+          none: { status: "REJECTED", proposal: publishedProposal },
+        },
+      },
+      select: { creatorId: true },
+    },
+    // Older accepted applications carry a roster without per-channel rows.
+    creators: {
+      where: { application: { status: "ACCEPTED", rows: { none: {} } } },
+      select: { creatorId: true },
+    },
+  },
+} satisfies Prisma.CampaignApplicationFindManyArgs;
 
 const applicationSelect = {
   id: true,
@@ -108,6 +143,7 @@ export async function agencyCampaigns(request: Request) {
               publishedAt: true,
               status: true,
               requirements: true,
+              applications: recruitedCreators,
               brandOrganizationId: true,
             },
           }),
@@ -131,32 +167,45 @@ export async function agencyCampaigns(request: Request) {
           applications: own,
           campaigns: campaigns
             .filter((campaign) => canAccessCampaign(campaign, testAccess))
-            .map(({ requirements, brandOrganizationId, ...campaign }) => ({
-              id: campaign.id,
-              title: campaign.title,
-              summary: campaign.summary,
-              platforms: campaign.platforms,
-              regions: campaign.regions,
-              categories: campaign.categories,
-              followerMin: campaign.followerMin,
-              followerMax: campaign.followerMax,
-              currency: campaign.currency,
-              status: campaign.status,
-              isDemo: isDemoCampaign({ requirements, brandOrganizationId }),
-              artworkUrl: getDemoCampaignArtwork({
-                id: campaign.id,
+            .map(
+              ({
                 requirements,
+                applications: selections,
                 brandOrganizationId,
+                ...campaign
+              }) => ({
+                id: campaign.id,
+                title: campaign.title,
+                summary: campaign.summary,
+                platforms: campaign.platforms,
+                regions: campaign.regions,
+                categories: campaign.categories,
+                followerMin: campaign.followerMin,
+                followerMax: campaign.followerMax,
+                currency: campaign.currency,
+                status: campaign.status,
+                isDemo: isDemoCampaign({ requirements, brandOrganizationId }),
+                artworkUrl: getDemoCampaignArtwork({
+                  id: campaign.id,
+                  requirements,
+                  brandOrganizationId,
+                }),
+                recruitmentTarget: offerRecruitmentTarget(requirements),
+                recruitedCount: new Set(
+                  selections.flatMap(({ rows, creators }) =>
+                    [...rows, ...creators].map(({ creatorId }) => creatorId),
+                  ),
+                ).size,
+                supplierRateCap: supplierOfferCap(requirements),
+                applicationDeadline:
+                  campaign.applicationDeadline?.toISOString() ?? null,
+                publishedAt: campaign.publishedAt?.toISOString() ?? null,
+                application:
+                  own.find(
+                    (application) => application.campaignId === campaign.id,
+                  ) ?? null,
               }),
-              supplierRateCap: supplierOfferCap(requirements),
-              applicationDeadline:
-                campaign.applicationDeadline?.toISOString() ?? null,
-              publishedAt: campaign.publishedAt?.toISOString() ?? null,
-              application:
-                own.find(
-                  (application) => application.campaignId === campaign.id,
-                ) ?? null,
-            })),
+            ),
         };
       },
       {

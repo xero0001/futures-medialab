@@ -7,10 +7,12 @@ export function SupplierOfferEditor({ campaignId }: { campaignId: string }) {
     type: string;
     currency: string;
     unitCap: string | null;
+    recruitmentTarget: number | null;
     updatedAt: string;
     editable: boolean;
   } | null>(null);
   const [cap, setCap] = useState(""),
+    [target, setTarget] = useState(""),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
@@ -28,6 +30,7 @@ export function SupplierOfferEditor({ campaignId }: { campaignId: string }) {
         if (!controller.signal.aborted) {
           setData(result);
           setCap(result.unitCap ?? "");
+          setTarget(String(result.recruitmentTarget ?? ""));
           setError("");
         }
       })
@@ -50,12 +53,13 @@ export function SupplierOfferEditor({ campaignId }: { campaignId: string }) {
           campaignId,
           expectedUpdatedAt: data.updatedAt,
           unitCap: cap || null,
+          recruitmentTarget: target ? Number(target) : undefined,
         }),
       });
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.message || "저장하지 못했습니다.");
-      setNotice("공급 파트너에게 표시할 단가 상한을 저장했습니다.");
+      setNotice("공급 파트너 모집 조건을 저장했습니다.");
       setRevision((v) => v + 1);
     } catch (error) {
       setError(error instanceof Error ? error.message : "저장하지 못했습니다.");
@@ -71,6 +75,19 @@ export function SupplierOfferEditor({ campaignId }: { campaignId: string }) {
         건별 공급 단가 상한을 별도로 지정하세요. 브랜드의 총예산은 파트너에게
         공개되지 않습니다. 변경한 상한은 이후 접수에 적용됩니다.
       </p>
+      <label>
+        모집 인원 (명)
+        <input
+          type="number"
+          min={1}
+          max={100}
+          step={1}
+          required={data?.recruitmentTarget != null}
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+          disabled={busy || !data?.editable}
+        />
+      </label>
       <label>
         건별 공급 단가 상한 {data?.currency}
         <input

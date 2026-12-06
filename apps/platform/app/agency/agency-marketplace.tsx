@@ -18,7 +18,11 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { SegmentedControl, SegmentedControlItem } from "@montage-ui/core";
+import {
+  ProgressIndicator,
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@montage-ui/core";
 import {
   IconLogoFacebookColor,
   IconLogoInstagramColor,
@@ -123,6 +127,44 @@ function CampaignPlatforms({ platforms }: { platforms: string[] }) {
           <span key={value}>{value}</span>
         );
       })}
+    </span>
+  );
+}
+
+function RecruitmentProgress({
+  campaign,
+  locale,
+}: {
+  campaign: AgencyCampaign;
+  locale: Locale;
+}) {
+  const { recruitedCount, recruitmentTarget } = campaign;
+  if (recruitmentTarget === null)
+    return (
+      <span className="cwa-recruitment">
+        {agencyText(locale, "Target pending", "모집 인원 미정", "招募人数待定")}
+      </span>
+    );
+  const count = `${recruitedCount}/${recruitmentTarget}`;
+  const label = agencyText(
+    locale,
+    `${count} recruited`,
+    `${count}명 모집`,
+    `已招募 ${count} 人`,
+  );
+  return (
+    <span className="cwa-recruitment">
+      {label}
+      <ProgressIndicator
+        aria-label={agencyText(
+          locale,
+          "Creator recruitment",
+          "크리에이터 모집 진행률",
+          "创作者招募进度",
+        )}
+        aria-valuetext={label}
+        percent={Math.min(100, (recruitedCount / recruitmentTarget) * 100)}
+      />
     </span>
   );
 }
@@ -718,19 +760,25 @@ export function AgencyMarketplace({
                     <div className="cwa-offer-body">
                       <div className="cwa-campaign-facts">
                         <CampaignPlatforms platforms={campaign.platforms} />
-                        {campaign.applicationDeadline && now !== null && (
-                          <time
-                            dateTime={campaign.applicationDeadline}
-                            className="cwa-closing"
-                          >
-                            <CalendarDays size={14} aria-hidden />
-                            {closingLabel(
-                              campaign.applicationDeadline,
-                              now,
-                              locale,
-                            )}
-                          </time>
-                        )}
+                        <div className="cwa-recruitment-meta">
+                          {campaign.applicationDeadline && now !== null && (
+                            <time
+                              dateTime={campaign.applicationDeadline}
+                              className="cwa-closing"
+                            >
+                              <CalendarDays size={14} aria-hidden />
+                              {closingLabel(
+                                campaign.applicationDeadline,
+                                now,
+                                locale,
+                              )}
+                            </time>
+                          )}
+                          <RecruitmentProgress
+                            campaign={campaign}
+                            locale={locale}
+                          />
+                        </div>
                       </div>
                       <h2>
                         <button

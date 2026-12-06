@@ -83,6 +83,7 @@ function fixtureDatabase() {
                   "title",
                   "summary",
                   "coverImageUrl",
+                  "requirements",
                 ].includes(key),
               ),
             );
@@ -168,6 +169,25 @@ test("apply creates only isolated fixture rows, and reapply preserves user-edite
   assert.equal(db.writes.length, writeCount);
   assert.equal(db.state.applications[0].status, "WITHDRAWN");
   assert.equal(db.state.campaigns[0].status, "IN_PROGRESS");
+});
+
+test("fills missing demo targets once and preserves brand and operator headcounts", async () => {
+  const db = fixtureDatabase();
+  const apply = () =>
+    seedAgencyDemo({ apply: true, databaseClientFactory: db.factory });
+  await apply();
+  const [missing, edited, brief] = db.state.campaigns;
+  missing.requirements.supplierOffer = { unitCap: "200" };
+  edited.requirements.supplierOffer.recruitmentTarget = 77;
+  delete brief.requirements.supplierOffer;
+  brief.requirements.brandBrief = { creatorCount: 9 };
+  assert.equal((await apply()).targetsToFill, 1);
+  const [filled, kept, inherited] = db.state.campaigns;
+  assert.ok(filled.requirements.supplierOffer.recruitmentTarget > 0);
+  assert.equal(filled.requirements.supplierOffer.unitCap, "200");
+  assert.equal(kept.requirements.supplierOffer.recruitmentTarget, 77);
+  assert.equal(inherited.requirements.supplierOffer, undefined);
+  assert.equal((await apply()).targetsToFill, 0);
 });
 
 test("only extends earlier deadlines on recruiting fixtures and preserves existing applications", async () => {

@@ -208,7 +208,12 @@ async function adminAction(action, id, options = {}) {
   return call("/api/admin/actions", {
     target: adminBase,
     cookie: fixtures.admin.cookie,
-    body: { action, id, reason: "Disposable integration test action" },
+    body: {
+      action,
+      id,
+      reason: "Disposable integration test action",
+      ...(action === "publishCampaign" ? { recruitmentTarget: 3 } : {}),
+    },
     ...options,
   });
 }
@@ -577,6 +582,8 @@ try {
     (campaign) => campaign.id === campaignId,
   );
   assert.ok(visible, "Published campaign must appear to approved agencies.");
+  assert.equal(visible.recruitmentTarget, 3);
+  assert.equal(visible.recruitedCount, 0);
   assert.deepEqual(
     visible.platforms,
     ["youtube", "tiktok"],
@@ -846,6 +853,12 @@ try {
     await db.settlement.count({ where: { applicationId: selected.id } }),
     0,
     "Accepted fixture setup must not create a payment or settlement.",
+  );
+  const otherListing = await listFor(fixtures.otherAgency);
+  assert.equal(
+    otherListing.campaigns.find((c) => c.id === selectedCampaignId)
+      ?.recruitedCount,
+    1,
   );
   expect(await adminAction("closeCampaign", selectedCampaignId), 200);
   expect(

@@ -382,7 +382,7 @@ test("supplier offer cap is explicitly saved without copying brand budget or ove
     updatedAt: new Date(stamp),
     budgetAmount: "99999999",
     requirements: {
-      brandBrief: { budgetAmount: "99999999" },
+      brandBrief: { budgetAmount: "99999999", creatorCount: 4 },
       supplierOffer: { unitCap: "10000" },
     },
   };
@@ -470,6 +470,23 @@ test("supplier offer cap is explicitly saved without copying brand budget or ove
   assert.equal(audits.length, 1);
   assert.equal((await post({ unitCap: null })).status, 200);
   assert.equal(campaign.requirements.supplierOffer.unitCap, null);
+  const readTarget = async () => {
+    const result = await api(
+      new Request("https://admin.example/api?campaignId=campaign", {
+        headers: { "x-test-admin": "yes" },
+      }),
+    );
+    return (await result.json()).recruitmentTarget;
+  };
+  assert.equal(await readTarget(), 4);
+  for (const invalid of [0, 101, 1.5, "3"]) {
+    assert.equal((await post({ recruitmentTarget: invalid })).status, 400);
+  }
+  assert.equal((await post({ recruitmentTarget: 3 })).status, 200);
+  assert.equal(await readTarget(), 3);
+  assert.equal(campaign.requirements.brandBrief.creatorCount, 4);
+  assert.equal((await post({ unitCap: null })).status, 200);
+  assert.equal(await readTarget(), 3);
 });
 
 test("multi-channel application rows show only their own latest review reason", async () => {

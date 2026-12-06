@@ -44,6 +44,7 @@ function fixture(options = {}) {
       type: "OPEN_BIDDING",
       status: "RECRUITING",
       title: "Public game",
+      applications: [],
       currency: "USD",
       platforms: ["youtube"],
       publishedAt: new Date(),
@@ -434,6 +435,36 @@ test("supplier rates are independent of hidden brand budget in API response", as
   ])
     assert.equal(Object.hasOwn(data.campaigns[0], key), false);
   assert.equal(JSON.stringify(data).includes("123456.78"), false);
+});
+test("campaign cards expose the distinct selected headcount and the public target", async () => {
+  const campaign = {
+    requirements: {
+      brandBrief: { creatorCount: 4 },
+      supplierOffer: { recruitmentTarget: 3 },
+    },
+    applications: [
+      {
+        rows: [{ creatorId: "private-id" }, { creatorId: "private-id" }],
+        creators: [],
+      },
+      { rows: [], creators: [{ creatorId: "legacy-private-id" }] },
+    ],
+  };
+  const f = fixture({ campaign });
+  const card = (await (await f.market()).json()).campaigns[0];
+  assert.equal(card.recruitmentTarget, 3);
+  assert.equal(card.recruitedCount, 2);
+  assert.ok(!JSON.stringify(card).includes("private-id"));
+  delete campaign.requirements.supplierOffer;
+  assert.equal(
+    (await (await f.market()).json()).campaigns[0].recruitmentTarget,
+    4,
+  );
+  delete campaign.requirements.brandBrief;
+  assert.equal(
+    (await (await f.market()).json()).campaigns[0].recruitmentTarget,
+    null,
+  );
 });
 test("withdrawal persists but published or foreign applications are protected", async () => {
   const f = fixture();

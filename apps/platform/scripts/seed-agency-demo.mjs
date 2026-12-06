@@ -26,6 +26,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "4800000.00",
     currency: "KRW",
+    recruitmentTarget: 4,
     deadline: "2027-01-18",
   },
   {
@@ -39,6 +40,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "3100000.00",
     currency: "KRW",
+    recruitmentTarget: 3,
     deadline: "2027-01-27",
   },
   {
@@ -52,6 +54,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "2700000.00",
     currency: "KRW",
+    recruitmentTarget: 3,
     deadline: "2027-02-11",
   },
   {
@@ -65,6 +68,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "3900000.00",
     currency: "KRW",
+    recruitmentTarget: 4,
     deadline: "2027-02-24",
   },
   {
@@ -78,6 +82,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "4500000.00",
     currency: "KRW",
+    recruitmentTarget: 3,
     deadline: "2027-01-10",
   },
   {
@@ -91,6 +96,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "5200000.00",
     currency: "KRW",
+    recruitmentTarget: 3,
     deadline: "2027-01-17",
   },
   {
@@ -104,6 +110,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "3800000.00",
     currency: "KRW",
+    recruitmentTarget: 5,
     deadline: "2027-01-24",
   },
   {
@@ -117,6 +124,7 @@ export const demoCampaigns = [
     followerMax: 150000,
     budgetAmount: "2600000.00",
     currency: "KRW",
+    recruitmentTarget: 4,
     deadline: "2027-01-30",
   },
   {
@@ -130,6 +138,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "4200000.00",
     currency: "KRW",
+    recruitmentTarget: 4,
     deadline: "2027-02-07",
   },
   {
@@ -143,6 +152,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "2900000.00",
     currency: "KRW",
+    recruitmentTarget: 3,
     deadline: "2027-02-14",
   },
   {
@@ -156,6 +166,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "6100000.00",
     currency: "KRW",
+    recruitmentTarget: 4,
     deadline: "2027-02-21",
   },
   {
@@ -169,6 +180,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "3600000.00",
     currency: "KRW",
+    recruitmentTarget: 5,
     deadline: "2027-02-28",
   },
   {
@@ -183,6 +195,7 @@ export const demoCampaigns = [
     followerMax: 500000,
     budgetAmount: "5000.00",
     currency: "USD",
+    recruitmentTarget: 3,
     deadline: "2027-01-15",
     application: {
       status: "SUBMITTED",
@@ -203,6 +216,7 @@ export const demoCampaigns = [
     followerMax: 200000,
     budgetAmount: "8000000.00",
     currency: "KRW",
+    recruitmentTarget: 2,
     deadline: "2027-01-22",
     application: {
       status: "SHORTLISTED",
@@ -223,6 +237,7 @@ export const demoCampaigns = [
     followerMax: 100000,
     budgetAmount: "24000.00",
     currency: "CNY",
+    recruitmentTarget: 3,
     deadline: "2027-01-29",
     application: {
       status: "ACCEPTED",
@@ -243,6 +258,7 @@ export const demoCampaigns = [
     followerMax: 150000,
     budgetAmount: "3200.00",
     currency: "USD",
+    recruitmentTarget: 2,
     deadline: "2027-01-31",
     application: {
       status: "REJECTED",
@@ -263,6 +279,7 @@ export const demoCampaigns = [
     followerMax: 50000,
     budgetAmount: "2500000.00",
     currency: "KRW",
+    recruitmentTarget: 2,
     deadline: "2027-02-05",
   },
   {
@@ -277,6 +294,7 @@ export const demoCampaigns = [
     followerMax: 1000000,
     budgetAmount: "7500.00",
     currency: "USD",
+    recruitmentTarget: 3,
     deadline: "2027-02-12",
   },
   {
@@ -291,6 +309,7 @@ export const demoCampaigns = [
     followerMax: 300000,
     budgetAmount: "18000.00",
     currency: "CNY",
+    recruitmentTarget: 2,
     deadline: "2027-02-19",
   },
   {
@@ -305,6 +324,7 @@ export const demoCampaigns = [
     followerMax: null,
     budgetAmount: "15000000.00",
     currency: "KRW",
+    recruitmentTarget: 5,
     deadline: "2027-02-26",
   },
 ];
@@ -474,6 +494,18 @@ export async function seedAgencyDemo({
             const cover = getDemoCampaignArtwork(row);
             if (row.coverImageUrl !== cover) data.coverImageUrl = cover;
           }
+          if (
+            row.requirements.supplierOffer?.recruitmentTarget == null &&
+            row.requirements.brandBrief?.creatorCount == null
+          ) {
+            data.requirements = {
+              ...row.requirements,
+              supplierOffer: {
+                ...row.requirements.supplierOffer,
+                recruitmentTarget: item.recruitmentTarget,
+              },
+            };
+          }
           if (Object.keys(data).length)
             updates.push({ where: { id: row.id }, data });
         }
@@ -492,6 +524,7 @@ export async function seedAgencyDemo({
           deadlinesToExtend: updates.filter(
             ({ data }) => data.applicationDeadline,
           ).length,
+          targetsToFill: updates.filter(({ data }) => data.requirements).length,
           titlesToRefresh: updates.filter(({ data }) => data.title).length,
           coversToRefresh: updates.filter(({ data }) => data.coverImageUrl)
             .length,
@@ -548,6 +581,7 @@ export async function seedAgencyDemo({
               requirements: {
                 demo: true,
                 seed: DEMO_CAMPAIGN_SEED,
+                supplierOffer: { recruitmentTarget: item.recruitmentTarget },
                 disclaimer:
                   "Fictional test data. No real advertising, contract, settlement or payment.",
               },
@@ -586,6 +620,7 @@ export async function seedAgencyDemo({
                 campaignsCreated: missingCampaigns.length,
                 deadlinesExtended: plan.deadlinesToExtend,
                 titlesUpdated: plan.titlesToRefresh,
+                recruitmentTargetsFilled: plan.targetsToFill,
                 coversUpdated: plan.coversToRefresh,
                 applicationsCreated: missingApplications.length,
               },

@@ -7,7 +7,7 @@ import {
   UserRound,
   ClipboardCheck,
 } from "lucide-react";
-import type { AdminAction, CampaignDetail } from "../lib/types";
+import type { AdminOperation, CampaignDetail } from "../lib/types";
 import {
   campaignSections,
   type CampaignSection,
@@ -22,12 +22,6 @@ import { AdminSourcing } from "./admin-sourcing";
 import { AdminCampaignDocuments } from "./admin-campaign-documents";
 import { OperationsDashboard } from "./operations-dashboard";
 import "./admin-workspace.css";
-type Operation = {
-  action: AdminAction;
-  id: string;
-  title: string;
-  message: string;
-};
 const labels: Record<string, string> = {
   DRAFT: "초안·보완",
   REVIEW: "접수 검토",
@@ -72,7 +66,7 @@ export function AdminCampaignWorkspace({
   busy: boolean;
   onSection: (section: CampaignSection) => void;
   onRequest: (id: string) => void;
-  onOperation: (operation: Operation) => void;
+  onOperation: (operation: AdminOperation) => void;
   onCommitted: () => void;
 }) {
   const tabsRef = useRef<HTMLElement>(null);
@@ -302,6 +296,9 @@ export function AdminCampaignWorkspace({
                         onClick={() =>
                           onOperation({
                             action: "publishCampaign",
+                            ...(c.type === "OPEN_BIDDING"
+                              ? { recruitmentTarget: detail.recruitmentTarget }
+                              : {}),
                             id: c.id,
                             title:
                               c.type === "MANAGED"

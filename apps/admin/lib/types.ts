@@ -75,7 +75,16 @@ export type OrganizationDetail = {
     createdAt: string;
   }[];
 };
+export type AdminOperation = {
+  action: AdminAction;
+  id: string;
+  title: string;
+  message: string;
+  recruitmentTarget?: number | null;
+};
+
 export type CampaignDetail = {
+  recruitmentTarget: number | null;
   id: string;
   intakeSummary: {
     id: string;
