@@ -205,41 +205,23 @@ export function WorkspaceShell({
           background={false}
           className={styles.topNavigation}
           leadingContent={
-            <div className={styles.headerLeading}>
-              <div className={styles.brand}>
-                <TopNavigationButton
-                  ref={menuRef}
-                  variant="icon-button"
-                  className={styles.mobileMenu}
-                  aria-label={t(
-                    "Toggle navigation",
-                    "메뉴 열기·닫기",
-                    "打开导航",
-                  )}
-                  aria-expanded={navOpen}
-                  aria-controls="workspace-sidebar"
-                  onClick={() => setNavOpen(!navOpen)}
-                >
-                  <IconMenu aria-hidden />
-                </TopNavigationButton>
-                <Wordmark href={href("/")} />
-              </div>
-              {isAgency && (
-                <div className={styles.topContext}>
-                  <Divider vertical size={20} />
-                  <Typography
-                    variant="label1"
-                    weight="medium"
-                    color="semantic.foreground.neutral.secondary"
-                  >
-                    {t(
-                      "Agency workspace",
-                      "에이전시 워크스페이스",
-                      "代理机构工作区",
-                    )}
-                  </Typography>
-                </div>
-              )}
+            <div className={styles.brand}>
+              <TopNavigationButton
+                ref={menuRef}
+                variant="icon-button"
+                className={styles.mobileMenu}
+                aria-label={t(
+                  "Toggle navigation",
+                  "메뉴 열기·닫기",
+                  "打开导航",
+                )}
+                aria-expanded={navOpen}
+                aria-controls="workspace-sidebar"
+                onClick={() => setNavOpen(!navOpen)}
+              >
+                <IconMenu aria-hidden />
+              </TopNavigationButton>
+              <Wordmark href={href("/")} />
             </div>
           }
           trailingContent={

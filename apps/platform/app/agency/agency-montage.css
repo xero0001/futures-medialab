@@ -36,12 +36,6 @@
   font-weight: 700;
   color: var(--agency-ink);
 }
-.agency-montage .cwa-heading .agency-eyebrow {
-  margin: 0 0 8px;
-  color: var(--agency-tertiary);
-  font-size: 13px;
-  line-height: 18px;
-}
 .agency-montage .cwa-subtitle {
   margin-top: 8px;
   color: var(--agency-muted);
