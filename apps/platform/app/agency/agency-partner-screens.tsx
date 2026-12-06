@@ -2,7 +2,17 @@
 
 import { FormSelect } from "@futures-medialab/ui/form-select";
 import { ActionButton } from "@futures-medialab/ui/action-button";
-import { IconButton as MontageIconButton } from "@montage-ui/core";
+import {
+  IconButton as MontageIconButton,
+  Option,
+  Select,
+  Tab,
+  TabList,
+  TabListItem,
+  TabPanel,
+  Typography,
+} from "@montage-ui/core";
+import { WorkspaceSearchField } from "../_components/workspace/workspace-controls";
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
@@ -739,6 +749,7 @@ export function AgencyApplicationsScreen({
       canEdit,
       withdrawApplication,
       loading,
+      error: loadError,
       notify,
     } = useAgencyPlanning(),
     t = usePartnerText(),
@@ -761,7 +772,7 @@ export function AgencyApplicationsScreen({
   );
   if (id && !selected && !loading) return <Missing section="applications" />;
   return (
-    <section className={s.screen}>
+    <section className={`${s.screen} ${s.applications}`}>
       <PartnerDataStatus />
       {error && (
         <p role="alert" className={s.error}>
@@ -774,9 +785,6 @@ export function AgencyApplicationsScreen({
           <div className={s.heading}>
             <div>
               <div className={s.inline}>
-                <span className={s.eyebrow}>
-                  {t("APPLICATION", "APPLICATION", "申请")}
-                </span>
                 <Status value={selected.status} />
               </div>
               <h2>{selected.title}</h2>
@@ -967,7 +975,7 @@ export function AgencyApplicationsScreen({
                     {t("취소", "Cancel", "取消")}
                   </ActionButton>
                   <ActionButton
-                    intent="primary"
+                    intent="danger"
                     className={s.primary}
                     disabled={!canEdit || busy}
                     onClick={async () => {
@@ -1006,20 +1014,13 @@ export function AgencyApplicationsScreen({
         <>
           <div className={s.heading}>
             <div>
-              <h2>
+              <Typography as="p" variant="body2">
                 {t(
-                  "크리에이터별 신청 현황",
-                  "Applications by creator",
-                  "按达人查看申请",
+                  "신청한 캠페인의 제안 조건과 검토 상태를 확인하세요.",
+                  "Review the proposed terms and status of your campaign applications.",
+                  "查看已申请活动的提议条件与审核状态。",
                 )}
-              </h2>
-              <p>
-                {t(
-                  "작성한 조건부터 참여 확정까지, 각 크리에이터의 진행 상황을 확인하세요.",
-                  "Track each creator from proposed terms to confirmed participation.",
-                  "从提议条件到确认参与，跟踪每位达人的进展。",
-                )}
-              </p>
+              </Typography>
             </div>
             <ActionButton
               intent="primary"
@@ -1028,179 +1029,200 @@ export function AgencyApplicationsScreen({
               disabled={!canEdit || busy}
               onClick={() => navigate("offers")}
             >
-              <Plus size={17} />
               {t("모집 공고 보기", "Browse offers", "查看招募")}
+              <ArrowRight size={16} aria-hidden />
             </ActionButton>
           </div>
-          <div
-            className={s.topTabs}
-            role="tablist"
-            aria-label={t(
-              "신청 내역 구분",
-              "Application records",
-              "申请记录类型",
-            )}
-          >
-            {[
-              [
-                "preview",
-                t("크리에이터별 신청", "Creator applications", "达人申请"),
-              ],
-              ["live", t("기존 접수 내역", "Submitted records", "已提交记录")],
-            ].map(([value, label]) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === value}
-                aria-controls="agency-application-panel"
-                id={`agency-application-${value}`}
-                className={tab === value ? s.activeTab : ""}
-                key={value}
-                onClick={() => setTab(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div
-            id="agency-application-panel"
-            role="tabpanel"
-            aria-labelledby={`agency-application-${tab}`}
-          >
-            {tab === "live" ? (
-              liveHistory
-            ) : (
-              <div className={s.screen}>
-                <div className={s.toolbar}>
-                  <SearchBox
-                    label={t(
-                      "신청한 캠페인 검색",
-                      "Search applications",
-                      "搜索申请活动",
-                    )}
-                    value={query}
-                    onChange={setQuery}
-                  />
-                  <FormSelect
-                    value={filter}
-                    aria-label={t(
-                      "신청 상태 필터",
-                      "Application status filter",
-                      "申请状态筛选",
-                    )}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    {[
-                      ["all", t("전체 상태", "All statuses", "全部状态")],
-                      ["draft", t("작성 중", "Draft", "草稿")],
-                      ["received", t("접수 완료", "Received", "已受理")],
-                      ["selected", t("선정", "Selected", "已入选")],
-                      [
-                        "partially_confirmed",
-                        t(
-                          "일부 참여 확정",
-                          "Partially confirmed",
-                          "部分已确认",
-                        ),
-                      ],
-                      ["expired", t("기한 만료", "Expired", "已过期")],
-                      ["review", t("검토 중", "In review", "审核中")],
-                      [
-                        "brand_pending",
-                        t(
-                          "광고주 승인 대기",
-                          "Awaiting brand approval",
-                          "待广告主批准",
-                        ),
-                      ],
-                      ["confirmed", t("참여 확정", "Confirmed", "已确认")],
-                      ["not_selected", t("미선정", "Not selected", "未入选")],
-                      ["withdrawn", t("철회", "Withdrawn", "已撤回")],
-                    ].map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </FormSelect>
-                </div>
-                <div className={s.stack}>
-                  {shown.map((app) => (
-                    <article className={s.applicationCard} key={app.id}>
-                      <div className={s.inline}>
-                        <Status value={app.status} />
-                        <span className={s.small}>
-                          {localDate(app.updated)}
-                        </span>
-                      </div>
-                      <div className={s.applicationCardBody}>
-                        <div>
-                          <h3>{app.title}</h3>
-                          <p className={s.muted}>
-                            {app.lines
-                              .map(
-                                (row) =>
-                                  creators.find((c) => c.id === row.creatorId)
-                                    ?.name ??
-                                  row.creatorName ??
-                                  t(
-                                    "등록 정보 없음",
-                                    "Unavailable",
-                                    "信息不可用",
-                                  ),
-                              )
-                              .join(" · ")}
-                          </p>
-                          <div className={s.tags}>
-                            {[
-                              ...new Set(app.lines.map((row) => row.status)),
-                            ].map((value) => (
-                              <Status key={value} value={value} />
-                            ))}
+          <Tab value={tab} onValueChange={setTab} disableScrollMoveOnChange>
+            <TabList
+              size="medium"
+              horizontalPadding={false}
+              aria-label={t(
+                "신청 내역 구분",
+                "Application records",
+                "申请记录类型",
+              )}
+            >
+              <TabListItem value="preview">
+                {t("크리에이터별 신청", "Creator applications", "达人申请")}
+              </TabListItem>
+              <TabListItem value="live">
+                {t("기존 접수 내역", "Submitted records", "已提交记录")}
+              </TabListItem>
+            </TabList>
+            <TabPanel
+              value={tab}
+              mountMode="always"
+              className={s.applicationPanel}
+            >
+              {tab === "live" ? (
+                liveHistory
+              ) : (
+                <div className={s.applicationList}>
+                  <div className={s.applicationFilters}>
+                    <WorkspaceSearchField
+                      aria-label={t(
+                        "신청한 캠페인 검색",
+                        "Search applications",
+                        "搜索申请活动",
+                      )}
+                      placeholder={t(
+                        "캠페인명 검색",
+                        "Search campaign name",
+                        "搜索活动名称",
+                      )}
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      onReset={() => setQuery("")}
+                    />
+                    <Select
+                      size="medium"
+                      width="100%"
+                      value={filter}
+                      aria-label={t(
+                        "신청 상태 필터",
+                        "Application status filter",
+                        "申请状态筛选",
+                      )}
+                      onChange={setFilter}
+                    >
+                      {[
+                        ["all", t("전체 상태", "All statuses", "全部状态")],
+                        ["draft", t("작성 중", "Draft", "草稿")],
+                        ["received", t("접수 완료", "Received", "已受理")],
+                        ["selected", t("선정", "Selected", "已入选")],
+                        [
+                          "partially_confirmed",
+                          t(
+                            "일부 참여 확정",
+                            "Partially confirmed",
+                            "部分已确认",
+                          ),
+                        ],
+                        ["expired", t("기한 만료", "Expired", "已过期")],
+                        ["review", t("검토 중", "In review", "审核中")],
+                        [
+                          "brand_pending",
+                          t(
+                            "광고주 승인 대기",
+                            "Awaiting brand approval",
+                            "待广告主批准",
+                          ),
+                        ],
+                        ["confirmed", t("참여 확정", "Confirmed", "已确认")],
+                        ["not_selected", t("미선정", "Not selected", "未入选")],
+                        ["withdrawn", t("철회", "Withdrawn", "已撤回")],
+                      ].map(([value, label]) => (
+                        <Option key={value} value={value}>
+                          {label}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className={s.stack}>
+                    {shown.map((app) => (
+                      <article className={s.applicationCard} key={app.id}>
+                        <div className={s.inline}>
+                          <Status value={app.status} />
+                          <span className={s.small}>
+                            {localDate(app.updated)}
+                          </span>
+                        </div>
+                        <div className={s.applicationCardBody}>
+                          <div>
+                            <h3>{app.title}</h3>
+                            <p className={s.muted}>
+                              {app.lines
+                                .map(
+                                  (row) =>
+                                    creators.find((c) => c.id === row.creatorId)
+                                      ?.name ??
+                                    row.creatorName ??
+                                    t(
+                                      "등록 정보 없음",
+                                      "Unavailable",
+                                      "信息不可用",
+                                    ),
+                                )
+                                .join(" · ")}
+                            </p>
+                            {app.lines.some((row) => row.status !== app.status) && (
+                              <div className={s.inline}>
+                                {[...new Set(app.lines.map((row) => row.status))]
+                                  .filter((value) => value !== app.status)
+                                  .map((value) => <Status key={value} value={value} />)}
+                              </div>
+                            )}
+                          </div>
+                          <div className={s.applicationAmount}>
+                            <strong>
+                              {money(
+                                app.lines.reduce(
+                                  (sum, row) => sum + row.quantity * row.rate,
+                                  0,
+                                ),
+                                app.currency,
+                                locale,
+                              )}
+                            </strong>
+                            <small>
+                              {t(
+                                "공급 제안 합계",
+                                "Proposed supplier total",
+                                "拟议供货合计",
+                              )}
+                            </small>
+                            <ActionButton
+                              intent="text"
+                              className={s.textButton}
+                              onClick={() => navigate("applications", app.id)}
+                            >
+                              {t(
+                                "신청 상세",
+                                "Application details",
+                                "申请详情",
+                              )}
+                              <ArrowRight size={16} />
+                            </ActionButton>
                           </div>
                         </div>
-                        <div className={s.applicationAmount}>
-                          <strong>
-                            {money(
-                              app.lines.reduce(
-                                (sum, row) => sum + row.quantity * row.rate,
-                                0,
-                              ),
-                              app.currency,
-                              locale,
-                            )}
-                          </strong>
-                          <small>
-                            {t(
-                              "공급 제안 합계",
-                              "Proposed supplier total",
-                              "拟议供货合计",
-                            )}
-                          </small>
-                          <ActionButton
-                            intent="text"
-                            className={s.textButton}
-                            onClick={() => navigate("applications", app.id)}
-                          >
-                            {t("신청 상세", "Application details", "申请详情")}
-                            <ArrowRight size={16} />
-                          </ActionButton>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    ))}
+                  </div>
+                  {!shown.length && !loading && !loadError && (
+                    <Empty
+                      title={
+                        applications.length
+                          ? t(
+                              "조건에 맞는 신청이 없습니다",
+                              "No matching applications",
+                              "没有符合条件的申请",
+                            )
+                          : t(
+                              "아직 크리에이터별 신청이 없습니다",
+                              "No creator applications yet",
+                              "暂无达人申请",
+                            )
+                      }
+                    >
+                      {applications.length > 0 && (
+                        <ActionButton
+                          intent="secondary"
+                          size="small"
+                          onClick={() => {
+                            setQuery("");
+                            setFilter("all");
+                          }}
+                        >
+                          {t("필터 초기화", "Clear filters", "清除筛选")}
+                        </ActionButton>
+                      )}
+                    </Empty>
+                  )}
                 </div>
-                {!shown.length && (
-                  <Empty
-                    title={t(
-                      "해당 신청이 없습니다",
-                      "No matching applications",
-                      "无相关申请",
-                    )}
-                  />
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </TabPanel>
+          </Tab>
         </>
       )}
       {composer && (

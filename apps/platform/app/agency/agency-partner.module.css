@@ -663,52 +663,35 @@
 .actionPanel > .textButton {
   align-self: center;
 }
-.filterTabs,
-.topTabs {
+.applications,
+.applications .dialog {
+  --ap-accent: var(--semantic-foreground-brand-primary, #0066ff);
+}
+.applications .heading {
+  align-items: center;
+}
+.applications .empty {
+  border: 1px solid var(--ap-line);
+  border-radius: 16px;
+  gap: 12px;
+}
+.applications .empty > svg {
+  color: var(--semantic-foreground-neutral-tertiary);
+}
+.applicationPanel { min-width: 0; padding-top: 24px; }
+.applicationFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+  align-items: center;
+  gap: 16px;
+}
+.applicationList {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  min-width: 0;
-  padding-bottom: 2px;
+  flex-direction: column;
+  gap: 20px;
 }
-.filterTabs > button {
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 6px 10px;
-  white-space: nowrap;
-  color: var(--ap-muted);
-  font-size: 13px;
-}
-.filterTabs > button .badge {
-  background: transparent;
-  color: inherit;
-  font-size: 13px;
-  padding: 0;
-}
-.filterTabs > .activeTab {
-  border-color: #ded5ff;
-  background: #f4f0ff;
-  color: var(--ap-accent);
-  font-weight: 650;
-}
-.topTabs {
-  border-bottom: 1px solid var(--ap-line);
-  gap: 25px;
-}
-.topTabs > button {
-  border: 0;
-  background: none;
-  padding: 12px 0;
-  border-bottom: 2px solid transparent;
-  font-size: 14px;
-  white-space: nowrap;
-  color: var(--ap-muted);
-}
-.topTabs > .activeTab {
-  border-bottom-color: var(--ap-accent);
-  color: var(--ap-accent);
-  font-weight: 650;
+@media (max-width: 640px) {
+  .applicationFilters { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 .applicationCard {
   display: flex;
@@ -768,13 +751,13 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #f1edff;
-  color: #8b76c7;
+  background: var(--ap-soft);
+  color: var(--ap-muted);
   font-weight: 500;
 }
 .process svg {
   margin-left: 8px;
-  color: #bec0c8;
+  color: var(--semantic-foreground-neutral-tertiary);
 }
 .composerHeading {
   display: flex;
@@ -799,7 +782,7 @@
 }
 .rowSectionHead h3 > span {
   font-size: 12px;
-  background: #f0ebff;
+  background: var(--ap-soft);
   color: var(--ap-accent);
   border-radius: 5px;
   padding: 1px 7px;
@@ -825,7 +808,7 @@
 .lineTop > strong {
   font-size: 12px;
   color: var(--ap-accent);
-  background: #f3efff;
+  background: var(--ap-soft);
   padding: 4px 7px;
   border-radius: 5px;
 }
@@ -873,13 +856,13 @@
   width: 100%;
   padding: 12px;
   background: var(--ap-surface);
-  border: 1px dashed #d6cdef;
+  border: 1px dashed var(--ap-line);
   border-radius: 9px;
   color: var(--ap-accent);
   font-size: 13px;
 }
 .addRow:hover {
-  background: #f8f5ff;
+  background: var(--ap-soft);
 }
 .composerTotal {
   display: flex;

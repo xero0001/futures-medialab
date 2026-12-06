@@ -61,12 +61,6 @@
   gap: 8px;
   margin-bottom: 16px;
 }
-.cwr-search [data-component="search-field"]:has(input:focus-visible) {
-  box-shadow: inset 0 0 0 2px var(--semantic-foreground-brand-primary, #0066ff);
-}
-.cwr-search [data-component="search-field"] input[data-fm-control="search"]:focus-visible {
-  outline: none;
-}
 .cwr-search .cw-button {
   padding-inline: 13px;
   flex-shrink: 0;

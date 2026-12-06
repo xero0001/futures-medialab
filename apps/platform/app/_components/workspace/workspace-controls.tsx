@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  SearchField,
   TextField,
   TextArea,
   Select,
@@ -17,6 +18,7 @@ import {
   TabListItem,
   TabPanel,
 } from "@montage-ui/core";
+import styles from "./workspace-controls.module.css";
 import { ActionButton } from "@futures-medialab/ui/action-button";
 import { ProfileSelect } from "../../onboarding/brand/profile-select";
 
@@ -51,6 +53,10 @@ export function WorkspaceButton({
       {children}
     </ActionButton>
   );
+}
+
+export function WorkspaceSearchField(props: Omit<ComponentProps<typeof SearchField>, "className">) {
+  return <SearchField width="100%" size="medium" {...props} className={styles.search} data-fm-control="search" />;
 }
 
 export function WorkspaceInput({

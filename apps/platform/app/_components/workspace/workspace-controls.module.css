@@ -1,0 +1,6 @@
+.search:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--semantic-foreground-brand-primary, #0066ff);
+}
+.search[data-component="search-field"] input[data-fm-control="search"]:focus-visible {
+  outline: none;
+}

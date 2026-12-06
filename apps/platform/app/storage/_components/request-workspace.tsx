@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchField } from "@montage-ui/core";
+import { WorkspaceSearchField } from "../../_components/workspace/workspace-controls";
 import { ActionButton } from "@futures-medialab/ui/action-button";
 import { InvitationInbox, InvitationResponseActions } from "./invitation-inbox";
 import {
@@ -910,10 +910,7 @@ export function RequestWorkspace({
                 setPage(1);
               }}
             >
-              <SearchField
-                data-fm-control="search"
-                width="100%"
-                size="medium"
+              <WorkspaceSearchField
                 variant="outlined"
                 aria-label={t("Search requests", "요청 검색", "搜索请求")}
                 placeholder={t("Search requests", "요청 검색", "搜索请求")}

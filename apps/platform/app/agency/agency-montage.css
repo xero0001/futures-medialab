@@ -577,9 +577,6 @@
 .agency-montage .cwa-application-table .cwa-application-detail-row > td {
   background: var(--agency-soft);
 }
-.agency-montage .cwa-application-expand {
-  color: var(--agency-blue);
-}
 .agency-montage .cwa-application-detail-heading h3 {
   color: var(--agency-ink);
 }

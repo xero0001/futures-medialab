@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ActionButton } from "@futures-medialab/ui/action-button";
+import { ApplicationStatusBadge } from "./application-status-badge";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -35,6 +37,7 @@ import type {
 import type { Locale } from "../_components/landing-copy";
 import {
   WorkspaceTabs,
+  WorkspaceSearchField,
   WorkspaceSelect as ProfileSelect,
   WorkspaceButton,
   WorkspaceInput,
@@ -676,7 +679,7 @@ export function AgencyMarketplace({
       )}
       {data &&
         section === "projects" &&
-        (data.applications.length ? (
+        (applications.length ? (
           <section
             className="cwa-applications-panel"
             aria-label={t("Application history", "신청 내역", "申请记录")}
@@ -707,25 +710,21 @@ export function AgencyMarketplace({
               }))}
             >
               <div className="cwa-application-search">
-                <label className="cwa-search-input">
-                  <Search size={17} aria-hidden="true" />
-                  <WorkspaceInput
-                    aria-label={t(
-                      "Search applications",
-                      "신청 내역 검색",
-                      "搜索申请",
-                    )}
-                    placeholder={t(
-                      "Search campaign or proposal",
-                      "캠페인 또는 제안 내용 검색",
-                      "搜索活动或提案",
-                    )}
-                    value={applicationQuery}
-                    onChange={(event) =>
-                      setApplicationQuery(event.target.value)
-                    }
-                  />
-                </label>
+                <WorkspaceSearchField
+                  aria-label={t(
+                    "Search applications",
+                    "신청 내역 검색",
+                    "搜索申请",
+                  )}
+                  placeholder={t(
+                    "Search campaign or proposal",
+                    "캠페인 또는 제안 내용 검색",
+                    "搜索活动或提案",
+                  )}
+                  value={applicationQuery}
+                  onChange={(event) => setApplicationQuery(event.target.value)}
+                  onReset={() => setApplicationQuery("")}
+                />
                 <span aria-live="polite">
                   {t(
                     `${filteredApplications.length} applications`,
@@ -793,18 +792,11 @@ export function AgencyMarketplace({
             <FolderOpen size={34} aria-hidden="true" />
             <h2>
               {t(
-                "No applications yet",
-                "아직 신청 내역이 없습니다",
-                "暂无申请",
+                "No previous submissions",
+                "아직 기존 접수 내역이 없습니다",
+                "暂无历史提交记录",
               )}
             </h2>
-            <p>
-              {t(
-                "Open a campaign brief and submit a proposal to get started.",
-                "캠페인 가이드를 열고 제안서를 제출해 보세요.",
-                "打开活动详情并提交提案即可开始。",
-              )}
-            </p>
             <WorkspaceButton
               type="button"
               className="cwa-button cwa-button-primary"
@@ -860,29 +852,33 @@ function ApplicationRow({
     <>
       <tr>
         <td className="cwa-application-campaign">
-          <strong>{application.campaignTitle}</strong>
-          {campaign && <CampaignPlatforms platforms={campaign.platforms} />}
-          {application.isDemo && (
-            <span className="cwa-demo-label">
-              {t("Demo application", "데모 신청", "演示申请")}
-            </span>
-          )}
+          <strong>
+            {application.isDemo
+              ? application.campaignTitle.replace(/^\[demo\]\s*/i, "")
+              : application.campaignTitle}
+          </strong>
+          <div className="cwa-record-channels">
+            {campaign && <CampaignPlatforms platforms={campaign.platforms} />}
+            {application.isDemo && (
+              <span className="cwa-demo-label">
+                {t("Demo application", "데모 신청", "演示申请")}
+              </span>
+            )}
+          </div>
         </td>
         <td>
-          <span
-            className="cwa-application-status"
-            data-status={application.status}
-          >
+          <ApplicationStatusBadge status={application.status}>
             {applicationLabel(application.status, locale)}
-          </span>
+          </ApplicationStatusBadge>
         </td>
         <td>
           {amount(application.proposedAmount, application.currency, locale)}
         </td>
         <td>{date(application.updatedAt, locale)}</td>
         <td>
-          <button
-            type="button"
+          <ActionButton
+            intent="text"
+            size="small"
             className="cwa-application-expand"
             aria-label={`${t("View details", "상세 보기", "查看详情")}: ${application.campaignTitle}`}
             aria-expanded={expanded}
@@ -891,7 +887,7 @@ function ApplicationRow({
           >
             {t("Details", "상세", "详情")}
             <ChevronDown size={16} aria-hidden="true" />
-          </button>
+          </ActionButton>
         </td>
       </tr>
       <tr

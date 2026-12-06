@@ -1,5 +1,7 @@
 "use client";
 
+import { ApplicationStatusBadge } from "./application-status-badge";
+
 import { ActionButton } from "@futures-medialab/ui/action-button";
 import { IconButton as MontageIconButton } from "@montage-ui/core";
 
@@ -274,11 +276,7 @@ export function Status({ value }: { value: string }) {
   const t = usePartnerText();
   const labels = statusNames[value];
   return (
-    <span
-      className={`${s.badge} ${["confirmed", "accepted", "resolved"].includes(value) ? s.green : ["pending", "brand_pending", "waiting", "negotiating"].includes(value) ? s.amber : ["declined", "not_selected", "expired", "withdrawn"].includes(value) ? s.gray : s.blue}`}
-    >
-      {labels ? t(...labels) : value}
-    </span>
+    <ApplicationStatusBadge status={value}>{labels ? t(...labels) : value}</ApplicationStatusBadge>
   );
 }
 export function PreviewNotice() {

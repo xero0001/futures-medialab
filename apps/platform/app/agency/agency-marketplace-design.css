@@ -400,43 +400,6 @@
   border-radius: 10px;
   background: #fff;
 }
-.cwa-application-tabs {
-  display: flex;
-  max-width: 100%;
-  overflow-x: auto;
-  gap: 20px;
-  border-bottom: 1px solid var(--market-line);
-  padding: 0 19px;
-  scrollbar-width: thin;
-}
-.cwa-application-tabs > button {
-  display: inline-flex;
-  min-height: 52px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 7px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  padding: 12px 2px;
-  color: #6b778c;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.cwa-application-tabs > button > span {
-  border-radius: 5px;
-  background: #f2f4f8;
-  padding: 1px 6px;
-  font-size: 13px;
-}
-.cwa-application-tabs > button[aria-pressed="true"] {
-  border-bottom-color: var(--market-indigo);
-  color: var(--market-indigo);
-  font-weight: 650;
-}
-.cwa-application-tabs > button[aria-pressed="true"] > span {
-  background: #eef0ff;
-}
 .cwa-application-search {
   display: flex;
   align-items: center;
@@ -445,7 +408,7 @@
   padding: 18px 19px;
 }
 .cwa-application-search > span {
-  color: #77839a;
+  color: var(--market-muted);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -460,11 +423,11 @@
   text-align: left;
 }
 .cwa-application-table th {
-  border-top: 1px solid #edf0f5;
-  border-bottom: 1px solid #e7ebf1;
-  background: #f9fafc;
+  border-top: 1px solid var(--market-line);
+  border-bottom: 1px solid var(--market-line);
+  background: var(--agency-soft);
   padding: 13px 18px;
-  color: #68758c;
+  color: var(--market-muted);
   font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
@@ -473,9 +436,9 @@
   width: 37%;
 }
 .cwa-application-table td {
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--market-line);
   padding: 17px 18px;
-  color: #53617a;
+  color: var(--market-muted);
   font-size: 14px;
   vertical-align: middle;
 }
@@ -484,16 +447,19 @@
 }
 .cwa-application-table .cwa-application-campaign > strong {
   display: block;
-  color: #35425b;
+  color: var(--market-ink);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.cwa-application-table .cwa-application-campaign > span {
-  display: block;
-  margin: 4px 0 0;
-  color: #75819a;
+.cwa-record-channels {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--market-muted);
   font-size: 13px;
 }
 .cwa-marketplace .cwa-application-status {
@@ -516,19 +482,7 @@
   background: #f0f2f6;
   color: #747e91;
 }
-.cwa-application-expand {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  padding: 5px 0;
-  color: #625bad;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.cwa-application-expand[aria-expanded="true"] > svg {
+.cwa-application-expand[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
 .cwa-application-detail-row[hidden] {
@@ -555,12 +509,12 @@
   font-weight: 650;
 }
 .cwa-application-detail-heading span {
-  color: #75829b;
+  color: var(--market-muted);
   font-size: 13px;
 }
 .cwa-application-detail > p {
   margin: 12px 0 0;
-  color: #626f87;
+  color: var(--market-muted);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -706,10 +660,6 @@
   }
   .cwa-marketplace .cwa-offer-body {
     padding: 13px;
-  }
-  .cwa-application-tabs {
-    gap: 16px;
-    padding-inline: 13px;
   }
   .cwa-application-search {
     padding: 14px 13px;
