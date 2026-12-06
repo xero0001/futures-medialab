@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync } from "node:fs";
+import { URL } from "node:url";
 import {
   canAccessCampaign,
   DEMO_CAMPAIGN_BRAND_ID,
@@ -61,9 +63,9 @@ test("ordinary, pending and suspended agencies cannot view or apply to demo camp
   );
 });
 
-test("seed content is fictional, varied, dated in the future and contains no settlements or credentials", () => {
-  assert.equal(demoCampaigns.length, 8);
-  assert.equal(new Set(demoCampaigns.map((item) => item.key)).size, 8);
+test("seed content is marked as demo, varied, dated in January and February 2027 and contains no settlements or credentials", () => {
+  assert.equal(demoCampaigns.length, 20);
+  assert.equal(new Set(demoCampaigns.map((item) => item.key)).size, 20);
   assert.deepEqual(
     new Set(demoCampaigns.map((item) => item.currency)),
     new Set(["USD", "KRW", "CNY"]),
@@ -77,8 +79,14 @@ test("seed content is fictional, varied, dated in the future and contains no set
     new Set(["SUBMITTED", "SHORTLISTED", "ACCEPTED", "REJECTED"]),
   );
   for (const campaign of demoCampaigns) {
-    assert.match(campaign.summary, /^Fictional demo brief\./);
-    assert.ok(campaign.days >= 30);
+    assert.ok(campaign.summary.trim());
+    assert.match(campaign.deadline, /^2027-0[12]-\d{2}$/);
+    const art = getDemoCampaignArtwork({
+      id: `fm-demo-campaign-${campaign.key}`,
+      requirements: { demo: true },
+    });
+    assert.ok(art && existsSync(new URL(`../public${art}`, import.meta.url)));
+
     assert.ok(Number(campaign.budgetAmount) > 0);
     assert.ok(campaign.platforms.length > 0);
     assert.equal("settlement" in campaign, false);
@@ -88,25 +96,25 @@ test("seed content is fictional, varied, dated in the future and contains no set
   }
 });
 
-test("genre artwork comes only from an allowlist for known demo fixtures", () => {
+test("game artwork comes only from an allowlist for known demo fixtures", () => {
   const expected = {
-    "starlight-odyssey": "subculture",
-    "frost-haven": "survival",
-    "neon-rally": "racing",
-    "cloud-garden": "cozy",
-    "pixel-quest": "pixel",
-    "arcane-tactics": "mmorpg",
-    "moonlight-cafe": "cozy",
-    "aether-arena": "mmorpg",
+    "starlight-odyssey": "tower-of-fantasy",
+    "frost-haven": "undawn",
+    "neon-rally": "racing-master",
+    "cloud-garden": "heartopia",
+    "pixel-quest": "eastward",
+    "arcane-tactics": "sword-of-convallaria",
+    "moonlight-cafe": "mystias-izakaya",
+    "aether-arena": "marvel-rivals",
   };
-  for (const [key, genre] of Object.entries(expected)) {
+  for (const [key, game] of Object.entries(expected)) {
     const campaign = {
       id: `fm-demo-campaign-${key}`,
       requirements: { demo: true },
     };
     assert.equal(
       getDemoCampaignArtwork(campaign),
-      `/campaign-art/${genre}.webp`,
+      `/campaign-art/agency/${game}.webp`,
     );
     assert.equal(
       getDemoCampaignArtwork({ ...campaign, requirements: {} }),

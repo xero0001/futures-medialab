@@ -211,7 +211,7 @@
   display: block;
   width: 100%;
   margin: 0;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 9;
   border-radius: 12px;
 }
 .agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-body {
@@ -224,53 +224,86 @@
 .agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer h2 > button {
   min-height: 0;
 }
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-platforms {
-  margin: 0 0 4px;
-  font-size: 14px;
-  line-height: 22px;
+.agency-montage .cwa-marketplace .cwa-offer {
+  position: relative;
 }
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-meta {
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 4px;
-  color: var(--agency-muted);
+.agency-montage .cwa-marketplace .cwa-offer-body {
+  position: static;
 }
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-tags {
-  gap: 8px;
+.agency-montage .cwa-offer h2 button::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+  content: "";
 }
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-tags > span {
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-  font-size: 13px;
-  line-height: 20px;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-footer {
-  margin-top: 8px;
-  padding-top: 0;
-  border: 0;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-footer > div {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-footer strong {
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: normal;
-  color: var(--agency-muted);
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-card-action {
-  background: transparent;
-  color: var(--agency-muted);
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-card-action:hover {
-  background: var(--agency-soft);
+.agency-montage .cwa-offer:focus-within,
+.agency-montage .cwa-offer:hover h2 {
   color: var(--agency-blue);
+}
+.agency-montage .cwa-offer:focus-within {
+  outline: 2px solid var(--agency-blue);
+  outline-offset: 4px;
+}
+.agency-montage .cwa-campaign-facts,
+.agency-montage .cwa-campaign-audience,
+.agency-montage .cwa-closing,
+.agency-montage .cwa-channel-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.agency-montage .cwa-campaign-facts {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.agency-montage .cwa-channel-icons > span {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  min-height: 25px;
+  color: var(--agency-ink);
+}
+.agency-montage .cwa-channel-icons svg {
+  width: 19px;
+  height: 19px;
+}
+.agency-montage .cwa-closing {
+  border-radius: 6px;
+  padding: 3px 7px;
+  color: var(--agency-blue-hover);
+  background: var(--agency-blue-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.agency-montage .cwa-campaign-audience {
+  color: var(--agency-muted);
+  font-size: 13px;
+}
+.agency-montage .cwa-campaign-audience > svg:last-child {
+  margin-left: auto;
+}
+.agency-montage .cwa-marketplace .cwa-search-row {
+  margin-bottom: 0;
+}
+.agency-montage .cwa-search-row > .workspace-select {
+  margin-left: 0;
+}
+.agency-montage .cwa-extra-filters {
+  margin-top: 12px;
+}
+.agency-montage .cwa-extra-filters > summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--agency-muted);
+  font-size: 14px;
+}
+.agency-montage .cwa-extra-filters[open] > summary {
+  margin-bottom: 12px;
 }
 .agency-montage .cwa-marketplace .cwa-offers-list {
   grid-template-columns: minmax(0, 1fr);
@@ -554,6 +587,19 @@
   }
 }
 @media (max-width: 640px) {
+  .agency-montage .cwa-heading.cwa-offers-heading {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .agency-montage .cwa-marketplace-offers .cwa-catalog-actions {
+    width: auto;
+    margin-left: auto;
+  }
+  .agency-montage .cwa-marketplace-offers .cwa-refresh-label {
+    display: none;
+  }
   .agency-montage .cwa-heading {
     margin: 4px 0 24px;
   }

@@ -42,7 +42,7 @@ type AgencyAccount = {
 
 export function AgencyWorkspace({
   initialLocale: locale,
-  initialSection = "projects",
+  initialSection = "offers",
   organizationName,
   status,
   role,
@@ -131,15 +131,23 @@ export function AgencyWorkspace({
                   </p>
                 )}
 
-                <div className="cwa-heading">
+                <div
+                  className={
+                    section === "offers"
+                      ? "cwa-heading cwa-offers-heading"
+                      : "cwa-heading"
+                  }
+                >
                   <div>
-                    <p className="agency-eyebrow">
-                      {t(
-                        "Agency workspace",
-                        "에이전시 워크스페이스",
-                        "代理机构工作区",
-                      )}
-                    </p>
+                    {section !== "offers" && (
+                      <p className="agency-eyebrow">
+                        {t(
+                          "Agency workspace",
+                          "에이전시 워크스페이스",
+                          "代理机构工作区",
+                        )}
+                      </p>
+                    )}
                     <h1 ref={mainHeading} tabIndex={-1}>
                       {copy[section]}
                     </h1>

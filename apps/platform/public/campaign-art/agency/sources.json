@@ -1,0 +1,145 @@
+{
+  "verifiedAt": "2026-12-07",
+  "assets": [
+    {
+      "game": "명일방주: 엔드필드",
+      "file": "endfield.webp",
+      "role": "PlayStation GAMEHUB_COVER_ART",
+      "sourcePage": "https://store.playstation.com/ko-kr/product/UB0018-PPSA18538_00-ENDFIELD0000SIEA",
+      "sourceImage": "https://image.api.playstation.com/vulcan/ap/rnd/202611/2422/5c981629f2c3310de66b7191a70b288f810e62379e3b4ae3.png"
+    },
+    {
+      "game": "소녀전선 2: 망명",
+      "file": "girls-frontline-2.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/3347400/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3347400/dda8356b79aa3bf13ed77608bdc596b6feb63239/capsule_616x353_2x.jpg?t=1795069657"
+    },
+    {
+      "game": "리버스: 1999",
+      "file": "reverse-1999.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/3092660/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3092660/436a58404c9c4ee533a8f77495a343b23881382a/capsule_616x353_2x.jpg?t=1793884285"
+    },
+    {
+      "game": "붕괴3rd",
+      "file": "honkai-impact-3rd.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/1671200/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671200/capsule_616x353.jpg?t=1792642194"
+    },
+    {
+      "game": "원신",
+      "file": "genshin.webp",
+      "role": "PlayStation EDITION_KEY_ART",
+      "sourcePage": "https://store.playstation.com/ko-kr/product/EP6261-PPSA02584_00-OSRELSIEEGENSHIN",
+      "sourceImage": "https://image.api.playstation.com/vulcan/ap/rnd/202608/0109/5d4d23135f85f3f8fe6b33c38d73b94de0d03f509fc0385d.jpg"
+    },
+    {
+      "game": "붕괴: 스타레일",
+      "file": "star-rail.webp",
+      "role": "PlayStation EDITION_KEY_ART",
+      "sourcePage": "https://store.playstation.com/ko-kr/product/EP7476-PPSA08458_00-OSSIEESTARRAIL00",
+      "sourceImage": "https://image.api.playstation.com/vulcan/ap/rnd/202308/1211/8029c7d604cc77ef1529f2c4c72366fbbf1309c6b9641ea7.jpg"
+    },
+    {
+      "game": "젠레스 존 제로",
+      "file": "zenless.webp",
+      "role": "PlayStation FOUR_BY_THREE_BANNER",
+      "sourcePage": "https://store.playstation.com/ko-kr/product/EP7711-PPSA20599_00-OSSIEEZENLESS000",
+      "sourceImage": "https://image.api.playstation.com/vulcan/ap/rnd/202405/2210/4126b58375cb32a51dfdbfde8637daae8b971c3b10c3bc80.jpg"
+    },
+    {
+      "game": "이환",
+      "file": "nte.webp",
+      "role": "PlayStation GAMEHUB_COVER_ART",
+      "sourcePage": "https://store.playstation.com/ko-kr/product/UB1244-PPSA26558_00-PWRDNTEGB0000000",
+      "sourceImage": "https://image.api.playstation.com/vulcan/ap/rnd/202610/0908/e665ed6098027ca74647e281e73d28a2aa293cf047e58058.jpg"
+    },
+    {
+      "game": "명조",
+      "file": "wuthering-waves.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/3513350/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3513350/7b71a8d21e5382d6e9b4bd61e062a90ed75c35d6/capsule_616x353_koreana_2x.jpg?t=1794439536"
+    },
+    {
+      "game": "원스 휴먼",
+      "file": "once-human.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/2139460/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2139460/23bd1452dfd34e28f7823f5858cd2816088916c4/capsule_616x353_2x.jpg?t=1795070830"
+    },
+    {
+      "game": "인피니티 니키",
+      "file": "infinity-nikki.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/3164330/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3164330/05f07ebf50fb1f00775e8562df30676b93649e77/capsule_616x353_koreana_2x.jpg?t=1795748716"
+    },
+    {
+      "game": "나라카: 블레이드포인트",
+      "file": "naraka.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/1203220/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203220/8bd33be437368310a451adcbe3d617c0ffd85540/capsule_616x353_2x.jpg?t=1796268728"
+    },
+    {
+      "game": "타워 오브 판타지",
+      "file": "tower-of-fantasy.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/2064650/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2064650/48334b777907c340dfa8105694cf043ee23c7958/capsule_616x353_2x.jpg?t=1795404491"
+    },
+    {
+      "game": "언던",
+      "file": "undawn.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/1881700/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1881700/capsule_616x353.jpg?t=1774904319"
+    },
+    {
+      "game": "레이싱 마스터",
+      "file": "racing-master.webp",
+      "role": "Publisher homepage key visual",
+      "sourcePage": "https://www.racingmaster.game/kr/",
+      "sourceImage": "https://www.racingmaster.game/pc/gw/20250220143712/img/kv_c547c0f9.jpg"
+    },
+    {
+      "game": "두근두근타운",
+      "file": "heartopia.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/4025700/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4025700/0d35710e88b5bb08ac54c92d6f242ed8040f6cc8/capsule_616x353_2x.jpg?t=1794428767"
+    },
+    {
+      "game": "이스트워드",
+      "file": "eastward.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/977880/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/977880/capsule_616x353.jpg?t=1782290198"
+    },
+    {
+      "game": "소드 오브 콘발라리아",
+      "file": "sword-of-convallaria.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/2526380/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2526380/capsule_616x353.jpg?t=1794817433"
+    },
+    {
+      "game": "동방야작식당",
+      "file": "mystias-izakaya.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/1584090/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1584090/capsule_616x353.jpg?t=1788596587"
+    },
+    {
+      "game": "마블 라이벌즈",
+      "file": "marvel-rivals.webp",
+      "role": "Steam main capsule",
+      "sourcePage": "https://store.steampowered.com/app/2767030/",
+      "sourceImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/01094f55d9d7ca011ee8a14935defe06e5af5ccb/capsule_616x353_alt_assets_11_2x.jpg?t=1796112012"
+    }
+  ]
+}

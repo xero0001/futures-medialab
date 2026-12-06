@@ -152,18 +152,18 @@ export function WorkspaceShell({
   const navigation = isAgency
     ? [
         {
+          label: "",
+          items: [
+            agencyItem("offers", IconSearch),
+            agencyItem("applications", IconInbox),
+          ],
+        },
+        {
           label: t("Collaboration", "협업 관리", "合作管理"),
           items: [
             agencyItem("projects", IconFolderStar),
             agencyItem("creators", IconPersons),
             agencyItem("invitations", IconMegaphone),
-          ],
-        },
-        {
-          label: t("Campaigns", "캠페인 탐색", "活动探索"),
-          items: [
-            agencyItem("offers", IconSearch),
-            agencyItem("applications", IconInbox),
           ],
         },
         {
@@ -403,16 +403,18 @@ export function WorkspaceShell({
           aria-label={t("Workspace navigation", "작업 공간 메뉴", "工作区导航")}
         >
           {navigation.map((group) => (
-            <section key={group.label} className={styles.navGroup}>
-              <Typography
-                as="h2"
-                variant="caption1"
-                weight="medium"
-                color="semantic.foreground.neutral.tertiary"
-                className={styles.navGroupLabel}
-              >
-                {group.label}
-              </Typography>
+            <section key={group.items[0].path} className={styles.navGroup}>
+              {group.label && (
+                <Typography
+                  as="h2"
+                  variant="caption1"
+                  weight="medium"
+                  color="semantic.foreground.neutral.tertiary"
+                  className={styles.navGroupLabel}
+                >
+                  {group.label}
+                </Typography>
+              )}
               <List>
                 {group.items.map(({ path, label, icon: Icon }) => {
                   const active = isActive(path);

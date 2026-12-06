@@ -3,7 +3,7 @@ import test from "node:test";
 import { DEMO_CAMPAIGN_BRAND_ID } from "../lib/campaign-demo.ts";
 import { seedAgencyDemo } from "./seed-agency-demo.mjs";
 
-// A deliberately narrow in-memory database. Missing methods (update/delete,
+// A deliberately narrow in-memory database. Missing methods (delete,
 // account/session/settlement creation) fail if a seed ever attempts to use them.
 function fixtureDatabase() {
   let state = {
@@ -75,6 +75,23 @@ function fixtureDatabase() {
         },
         campaign: {
           ...table(next.campaigns, "campaign"),
+          update: async ({ where, data }) => {
+            assert.ok(
+              Object.keys(data).every((key) =>
+                [
+                  "applicationDeadline",
+                  "title",
+                  "summary",
+                  "coverImageUrl",
+                ].includes(key),
+              ),
+            );
+            Object.assign(
+              next.campaigns.find((row) => row.id === where.id),
+              data,
+            );
+            writes.push("campaign-update");
+          },
           findMany: async ({ where }) =>
             next.campaigns.filter((row) => where.id.in.includes(row.id)),
         },
@@ -105,11 +122,11 @@ function fixtureDatabase() {
   };
 }
 
-test("default dry run is read-only and identifies exactly eight campaigns/four applications", async () => {
+test("default dry run is read-only and identifies exactly twenty campaigns/four applications", async () => {
   const db = fixtureDatabase();
   const result = await seedAgencyDemo({ databaseClientFactory: db.factory });
   assert.equal(result.mode, "dry-run");
-  assert.equal(result.campaignsToAdd, 8);
+  assert.equal(result.campaignsToAdd, 20);
   assert.equal(result.applicationsToAdd, 4);
   assert.deepEqual(db.writes, []);
   assert.equal(db.state.campaigns.length, 0);
@@ -123,13 +140,16 @@ test("apply creates only isolated fixture rows, and reapply preserves user-edite
   assert.equal(db.state.users[0].emailVerified, false);
   assert.equal("password" in db.state.users[0], false);
   assert.equal(db.state.organizations.length, 1);
-  assert.equal(db.state.campaigns.length, 8);
+  assert.equal(db.state.campaigns.length, 20);
   assert.equal(db.state.applications.length, 4);
   for (const campaign of db.state.campaigns) {
     assert.equal(campaign.brandOrganizationId, DEMO_CAMPAIGN_BRAND_ID);
     assert.equal(campaign.requirements.demo, true);
     assert.match(campaign.title, /^\[Demo\]/);
-    assert.ok(campaign.applicationDeadline.getTime() > Date.now());
+    assert.match(
+      campaign.applicationDeadline.toISOString(),
+      /^2027-0[12]-\d{2}T14:59:59/,
+    );
   }
   for (const application of db.state.applications) {
     assert.equal(application.agencyOrganizationId, "test-agency-org");
@@ -148,6 +168,56 @@ test("apply creates only isolated fixture rows, and reapply preserves user-edite
   assert.equal(db.writes.length, writeCount);
   assert.equal(db.state.applications[0].status, "WITHDRAWN");
   assert.equal(db.state.campaigns[0].status, "IN_PROGRESS");
+});
+
+test("only extends earlier deadlines on recruiting fixtures and preserves existing applications", async () => {
+  const db = fixtureDatabase();
+  await seedAgencyDemo({ apply: true, databaseClientFactory: db.factory });
+  const [open, later, closed] = db.state.campaigns;
+  const expected = open.applicationDeadline;
+  open.applicationDeadline = new Date("2026-11-12");
+  later.applicationDeadline = new Date("2027-05-01");
+  closed.applicationDeadline = new Date("2026-12-01");
+  closed.status = "COMPLETED";
+  const applications = globalThis.structuredClone(db.state.applications);
+  const dry = await seedAgencyDemo({ databaseClientFactory: db.factory });
+  assert.equal(dry.deadlinesToExtend, 1);
+  assert.equal(
+    db.state.campaigns[0].applicationDeadline.getUTCFullYear(),
+    2026,
+  );
+  await seedAgencyDemo({ apply: true, databaseClientFactory: db.factory });
+  assert.deepEqual(
+    db.state.campaigns.map((c) => c.applicationDeadline).slice(0, 3),
+    [expected, later.applicationDeadline, closed.applicationDeadline],
+  );
+  assert.deepEqual(db.state.applications, applications);
+  const repeat = await seedAgencyDemo({ databaseClientFactory: db.factory });
+  assert.equal(repeat.deadlinesToExtend, 0);
+});
+
+test("upgrades legacy fictional titles and covers once without changing application records", async () => {
+  const db = fixtureDatabase();
+  await seedAgencyDemo({ apply: true, databaseClientFactory: db.factory });
+  const row = db.state.campaigns.find((c) => c.id.endsWith("-neon-rally"));
+  row.title = "[Demo] Neon Rally · Weekend Creator Cup";
+  row.coverImageUrl = null;
+  const before = globalThis.structuredClone(db.state.applications);
+  const result = await seedAgencyDemo({
+    apply: true,
+    databaseClientFactory: db.factory,
+  });
+  assert.equal(result.titlesToRefresh, 1);
+  assert.equal(result.coversToRefresh, 1);
+  const updated = db.state.campaigns.find((c) => c.id === row.id);
+  assert.match(updated.title, /레이싱 마스터/);
+  assert.match(updated.coverImageUrl, /racing-master/);
+  assert.deepEqual(db.state.applications, before);
+  assert.equal(
+    (await seedAgencyDemo({ databaseClientFactory: db.factory }))
+      .titlesToRefresh,
+    0,
+  );
 });
 
 test("seed rejects a normal agency and reserved ID collisions before any writes", async () => {

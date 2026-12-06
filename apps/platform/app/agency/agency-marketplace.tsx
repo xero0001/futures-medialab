@@ -12,7 +12,7 @@ import {
   FileText,
   FolderOpen,
   Gamepad2,
-  Globe2,
+  Twitch,
   LayoutGrid,
   List,
   RefreshCw,
@@ -20,6 +20,17 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  IconLogoFacebookColor,
+  IconLogoInstagramColor,
+  IconLogoX,
+  IconLogoYoutubeColor,
+} from "@montage-ui/icon";
+import {
+  campaignDay,
+  campaignTimeZone,
+  closingLabel,
+} from "../../lib/campaign-deadline";
 import type {
   AgencyApplication,
   AgencyCampaign,
@@ -59,24 +70,63 @@ type Mutation =
 const defaultFilters = {
   query: "",
   platform: "",
-  country: "",
-  category: "",
   followers: "",
   start: "",
   end: "",
   sort: "newest",
 };
-const platformLabels: Record<string, string> = {
-  chzzk: "치지직",
-  soop: "SOOP",
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  instagram: "Instagram",
-  twitch: "Twitch",
-  x: "X",
-  facebook: "Facebook",
-};
 const themes = ["violet", "cyan", "blue", "green", "rose"];
+
+function channelImage(src: string) {
+  return <Image src={src} alt="" width={19} height={19} unoptimized />;
+}
+
+const platformOptions = [
+  {
+    value: "chzzk",
+    label: "치지직",
+    icon: channelImage("/platform-icons/chzzk.png"),
+  },
+  {
+    value: "soop",
+    label: "SOOP",
+    icon: channelImage("/platform-icons/soop.png"),
+  },
+  { value: "youtube", label: "YouTube", icon: <IconLogoYoutubeColor /> },
+  {
+    value: "tiktok",
+    label: "TikTok",
+    icon: channelImage("/platform-icons/tiktok.svg"),
+  },
+  { value: "instagram", label: "Instagram", icon: <IconLogoInstagramColor /> },
+  { value: "twitch", label: "Twitch", icon: <Twitch /> },
+  { value: "x", label: "X", icon: <IconLogoX /> },
+  { value: "facebook", label: "Facebook", icon: <IconLogoFacebookColor /> },
+];
+
+function CampaignPlatforms({ platforms }: { platforms: string[] }) {
+  return (
+    <span className="cwa-channel-icons">
+      {platforms.map((value) => {
+        const channel = platformOptions.find(
+          (option) => option.value === value,
+        );
+        return channel ? (
+          <span
+            key={value}
+            role="img"
+            aria-label={channel.label}
+            title={channel.label}
+          >
+            {channel.icon}
+          </span>
+        ) : (
+          <span key={value}>{value}</span>
+        );
+      })}
+    </span>
+  );
+}
 
 function date(value: string | null, locale: Locale) {
   return value
@@ -274,35 +324,21 @@ export function AgencyMarketplace({
     campaigns.find((campaign) => campaign.id === selectedId) ?? null;
   const compact = (value: number) =>
     new Intl.NumberFormat(locale, { notation: "compact" }).format(value);
-  const regionName = (value: string) => {
-    if (value === "GLOBAL") return copy.global;
-    try {
-      return (
-        new Intl.DisplayNames([locale], { type: "region" }).of(value) ?? value
-      );
-    } catch {
-      return value;
-    }
-  };
-  const categoryName = (value: string) =>
-    ({
-      gaming: copy.gaming,
-      entertainment: copy.entertainment,
-      lifestyle: copy.lifestyle,
-      technology: t("Technology", "테크놀로지", "科技"),
-      beauty: t("Beauty", "뷰티", "美妆"),
-      travel: t("Travel", "여행", "旅游"),
-    })[value] ?? value;
-  const audience = (campaign: AgencyCampaign) =>
-    campaign.followerMin === null && campaign.followerMax === null
-      ? copy.anyFollowers
-      : `${campaign.followerMin === null ? "0" : compact(campaign.followerMin)} – ${campaign.followerMax === null ? "∞" : compact(campaign.followerMax)}`;
+  function audience({ followerMin, followerMax }: AgencyCampaign) {
+    if (followerMax !== null)
+      return `${compact(followerMin ?? 0)}–${compact(followerMax)}`;
+    if (followerMin === null) return copy.anyFollowers;
+    const minimum = compact(followerMin);
+    return t(`${minimum}+`, `${minimum} 이상`, `${minimum} 以上`);
+  }
   const invalidDates = Boolean(
     filters.start && filters.end && filters.start > filters.end,
   );
   const offers = campaigns
     .filter((campaign) => {
-      const day = campaign.applicationDeadline?.slice(0, 10) ?? "";
+      const day = campaign.applicationDeadline
+        ? campaignDay(campaign.applicationDeadline)
+        : "";
       const followers = Number(filters.followers);
       return (
         !invalidDates &&
@@ -311,11 +347,6 @@ export function AgencyMarketplace({
             .toLowerCase()
             .includes(filters.query.toLowerCase().trim())) &&
         (!filters.platform || campaign.platforms.includes(filters.platform)) &&
-        (!filters.country ||
-          campaign.regions.length === 0 ||
-          campaign.regions.includes("GLOBAL") ||
-          campaign.regions.includes(filters.country)) &&
-        (!filters.category || campaign.categories.includes(filters.category)) &&
         (!filters.followers ||
           ((campaign.followerMin === null ||
             campaign.followerMin <= followers) &&
@@ -332,17 +363,7 @@ export function AgencyMarketplace({
           )
         : (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
     );
-  const countries = [
-    ...new Set(campaigns.flatMap((campaign) => campaign.regions)),
-  ]
-    .filter((value) => value !== "GLOBAL")
-    .sort();
-  const categories = [
-    ...new Set(campaigns.flatMap((campaign) => campaign.categories)),
-  ].sort();
   const advancedFilterCount = [
-    filters.country,
-    filters.category,
     filters.followers,
     filters.start,
     filters.end,
@@ -380,7 +401,7 @@ export function AgencyMarketplace({
       <ProfileSelect
         id={`agency-${key}`}
         label={label}
-        placeholder={copy.any}
+        placeholder={key === "platform" ? copy.allPlatforms : copy.any}
         value={filters[key]}
         onChange={(value) => updateFilter(key, value)}
         options={options}
@@ -474,10 +495,13 @@ export function AgencyMarketplace({
             className="cwa-button"
             type="button"
             disabled={loading || busy}
+            aria-label={t("Refresh", "새로고침", "刷新")}
             onClick={() => void refresh()}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {t("Refresh", "새로고침", "刷新")}
+            <span className="cwa-refresh-label">
+              {t("Refresh", "새로고침", "刷新")}
+            </span>
           </WorkspaceButton>
           {section === "offers" && (
             <WorkspaceButton
@@ -500,14 +524,11 @@ export function AgencyMarketplace({
           >
             <Gamepad2 size={19} aria-hidden="true" />
             <p>
-              <strong>
-                {t("Demo workspace", "체험용 워크스페이스", "演示工作区")}
-              </strong>
               <span>
                 {t(
-                  "[Demo] items, budgets and statuses are fictional. No real advertising, contracts or payments are created.",
-                  "[Demo] 캠페인·예산·선정 상태는 가상 예시이며 실제 광고·계약·정산은 발생하지 않습니다.",
-                  "[Demo] 活动、预算及状态均为虚构示例，不会产生真实广告、合同或付款。",
+                  "Campaigns marked DEMO have sample briefs, budgets and application outcomes.",
+                  "DEMO 표시가 있는 캠페인의 모집 내용·예산·선정 결과는 체험용 예시입니다.",
+                  "标有 DEMO 的活动，其招募内容、预算和录取结果均为演示示例。",
                 )}
               </span>
             </p>
@@ -575,6 +596,10 @@ export function AgencyMarketplace({
                   }
                 />
               </label>
+              {select("platform", copy.platform, [
+                { value: "", label: copy.allPlatforms },
+                ...platformOptions,
+              ])}
               {select("sort", copy.sort, [
                 { value: "newest", label: copy.newest },
                 { value: "closing", label: copy.closing },
@@ -589,64 +614,49 @@ export function AgencyMarketplace({
                 </button>
               )}
             </div>
-            <div className="cwa-filter-grid cwa-live-filters">
-              {select("platform", copy.platform, [
-                { value: "", label: copy.allPlatforms },
-                ...Object.entries(platformLabels).map(([value, label]) => ({
-                  value,
-                  label,
-                })),
-              ])}
-              {select("country", copy.country, [
-                { value: "", label: copy.allCountries },
-                ...countries.map((value) => ({
-                  value,
-                  label: regionName(value),
-                })),
-              ])}
-              {select("category", copy.category, [
-                { value: "", label: copy.allCategories },
-                ...categories.map((value) => ({
-                  value,
-                  label: categoryName(value),
-                })),
-              ])}
-              <label className="cwa-live-field">
-                <span>{copy.followers}</span>
-                <WorkspaceInput
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder={copy.anyFollowers}
-                  value={filters.followers}
-                  onChange={(event) =>
-                    updateFilter("followers", event.target.value)
-                  }
-                />
-              </label>
-              <fieldset className="cwa-date-range">
-                <legend>{copy.deadline}</legend>
-                <div>
+            <details className="cwa-extra-filters">
+              <summary>
+                {t("More filters", "상세 필터", "更多筛选")}
+                {advancedFilterCount > 0 && ` (${advancedFilterCount})`}
+              </summary>
+              <div className="cwa-filter-grid cwa-live-filters">
+                <label className="cwa-live-field">
+                  <span>{copy.followers}</span>
                   <WorkspaceInput
-                    type="date"
-                    aria-label={`${copy.deadline} ${copy.startDate}`}
-                    value={filters.start}
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder={copy.anyFollowers}
+                    value={filters.followers}
                     onChange={(event) =>
-                      updateFilter("start", event.target.value)
+                      updateFilter("followers", event.target.value)
                     }
                   />
-                  <span aria-hidden="true">–</span>
-                  <WorkspaceInput
-                    type="date"
-                    aria-label={`${copy.deadline} ${copy.endDate}`}
-                    value={filters.end}
-                    onChange={(event) =>
-                      updateFilter("end", event.target.value)
-                    }
-                  />
-                </div>
-              </fieldset>
-            </div>
+                </label>
+                <fieldset className="cwa-date-range">
+                  <legend>{copy.deadline}</legend>
+                  <div>
+                    <WorkspaceInput
+                      type="date"
+                      aria-label={`${copy.deadline} ${copy.startDate}`}
+                      value={filters.start}
+                      onChange={(event) =>
+                        updateFilter("start", event.target.value)
+                      }
+                    />
+                    <span aria-hidden="true">–</span>
+                    <WorkspaceInput
+                      type="date"
+                      aria-label={`${copy.deadline} ${copy.endDate}`}
+                      value={filters.end}
+                      onChange={(event) =>
+                        updateFilter("end", event.target.value)
+                      }
+                    />
+                  </div>
+                </fieldset>
+              </div>
+            </details>
             {invalidDates && (
               <p className="cwa-date-error" role="alert">
                 {copy.invalidDates}
@@ -667,6 +677,9 @@ export function AgencyMarketplace({
           {offers.length ? (
             <div className={`cwa-offers cwa-offers-${view}`}>
               {offers.map((campaign, index) => {
+                const title = campaign.isDemo
+                  ? campaign.title.replace(/^\[Demo\]\s*/i, "")
+                  : campaign.title;
                 const expired =
                   now !== null &&
                   Boolean(
@@ -675,16 +688,14 @@ export function AgencyMarketplace({
                   );
                 return (
                   <article className="cwa-offer" key={campaign.id}>
-                    <button
-                      type="button"
+                    <div
                       className={`cwa-offer-art cwa-theme-${themes[index % themes.length]}${campaign.artworkUrl ? " has-artwork" : ""}`}
-                      onClick={() => setSelectedId(campaign.id)}
-                      aria-label={`${copy.viewBrief}: ${campaign.title}`}
                     >
                       {campaign.artworkUrl ? (
                         <>
                           <Image
                             className="cwa-art-image"
+                            loading={index < 3 ? "eager" : "lazy"}
                             src={campaign.artworkUrl}
                             alt=""
                             fill
@@ -716,74 +727,41 @@ export function AgencyMarketplace({
                             ? t("Closed", "마감", "已截止")
                             : t("Recruiting", "모집 중", "招募中")}
                       </span>
-                      {!campaign.artworkUrl && (
-                        <span className="cwa-art-brand">
-                          {campaign.platforms
-                            .map((value) => platformLabels[value] ?? value)
-                            .join(" + ")}
-                        </span>
-                      )}
                       {campaign.isDemo && (
                         <span className="cwa-demo-badge">DEMO</span>
                       )}
-                    </button>
+                    </div>
                     <div className="cwa-offer-body">
+                      <div className="cwa-campaign-facts">
+                        <CampaignPlatforms platforms={campaign.platforms} />
+                        {campaign.applicationDeadline && now !== null && (
+                          <time
+                            dateTime={campaign.applicationDeadline}
+                            className="cwa-closing"
+                          >
+                            <CalendarDays size={14} aria-hidden />
+                            {closingLabel(
+                              campaign.applicationDeadline,
+                              now,
+                              locale,
+                            )}
+                          </time>
+                        )}
+                      </div>
                       <h2>
                         <button
                           type="button"
                           onClick={() => setSelectedId(campaign.id)}
                         >
-                          {campaign.title}
+                          {title}
                         </button>
                       </h2>
-                      <p className="cwa-offer-platforms">
-                        {campaign.platforms
-                          .map((value) => platformLabels[value] ?? value)
-                          .join(" · ")}
-                      </p>
-                      <div className="cwa-offer-meta">
+                      <div className="cwa-campaign-audience">
+                        <Users size={14} aria-hidden />
                         <span>
-                          {campaign.categories.map(categoryName).join(" / ") ||
-                            copy.allCategories}
+                          {copy.followers} · {audience(campaign)}
                         </span>
-                        <span>
-                          <CalendarDays size={14} aria-hidden="true" />
-                          {date(campaign.applicationDeadline, locale)}
-                        </span>
-                      </div>
-                      <div className="cwa-offer-tags">
-                        <span>
-                          <Users size={14} aria-hidden="true" />
-                          {audience(campaign)}
-                        </span>
-                        <span>
-                          <Globe2 size={14} aria-hidden="true" />
-                          {campaign.regions.length
-                            ? campaign.regions.map(regionName).join(" / ")
-                            : copy.global}
-                        </span>
-                      </div>
-                      <div className="cwa-offer-footer">
-                        <div>
-                          <span>
-                            {t("Supplier terms", "공급 조건", "供货条件")}
-                          </span>
-                          <strong>
-                            {t(
-                              "Propose per creator",
-                              "크리에이터별 제안",
-                              "按达人报价",
-                            )}
-                          </strong>
-                        </div>
-                        <button
-                          className="cwa-card-action"
-                          type="button"
-                          aria-label={`${copy.viewBrief}: ${campaign.title}`}
-                          onClick={() => setSelectedId(campaign.id)}
-                        >
-                          <ArrowUpRight size={22} aria-hidden="true" />
-                        </button>
+                        <ArrowUpRight size={16} aria-hidden />
                       </div>
                     </div>
                   </article>
@@ -1007,13 +985,7 @@ function ApplicationRow({
       <tr>
         <td className="cwa-application-campaign">
           <strong>{application.campaignTitle}</strong>
-          {campaign && (
-            <span>
-              {campaign.platforms
-                .map((value) => platformLabels[value] ?? value)
-                .join(" · ")}
-            </span>
-          )}
+          {campaign && <CampaignPlatforms platforms={campaign.platforms} />}
           {application.isDemo && (
             <span className="cwa-demo-label">
               {t("Demo application", "데모 신청", "演示申请")}
@@ -1271,14 +1243,8 @@ function CampaignDrawer({
               <div>
                 <dt>{copy.channels}</dt>
                 <dd>
-                  {campaign.platforms
-                    .map((value) => platformLabels[value] ?? value)
-                    .join(" / ")}
+                  <CampaignPlatforms platforms={campaign.platforms} />
                 </dd>
-              </div>
-              <div>
-                <dt>{copy.target}</dt>
-                <dd>{campaign.regions.join(" / ") || copy.global}</dd>
               </div>
               <div>
                 <dt>{copy.eligibility}</dt>
@@ -1288,16 +1254,15 @@ function CampaignDrawer({
               </div>
               <div>
                 <dt>{copy.due}</dt>
-                <dd>{date(campaign.applicationDeadline, locale)} (UTC)</dd>
-              </div>
-              <div>
-                <dt>{t("Supplier rate", "공급 단가", "供货单价")}</dt>
                 <dd>
-                  {t(
-                    "Propose a rate and schedule for each creator.",
-                    "크리에이터별 공급 단가와 가능 일정을 제안해 주세요.",
-                    "请按达人提出供货单价与可用档期。",
-                  )}
+                  {campaign.applicationDeadline
+                    ? new Intl.DateTimeFormat(locale, {
+                        dateStyle: "long",
+                        timeStyle: "short",
+                        timeZone: campaignTimeZone,
+                      }).format(new Date(campaign.applicationDeadline)) +
+                      " (KST)"
+                    : "—"}
                 </dd>
               </div>
             </dl>
