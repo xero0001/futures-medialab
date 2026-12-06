@@ -32,12 +32,6 @@
   font-weight: 700;
   letter-spacing: -0.0236em;
 }
-.cw-montage .cw-heading > div > p:first-child {
-  font-size: 13px;
-  line-height: 18px;
-  margin-bottom: 8px;
-  color: #73767d;
-}
 .cw-montage .cw-panel {
   padding: 24px;
   border-radius: 12px;

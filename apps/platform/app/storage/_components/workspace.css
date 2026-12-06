@@ -251,19 +251,6 @@
   line-height: 1.65;
 }
 
-.cw-heading > div > p:first-child {
-  margin: 0 0 9px;
-  color: var(--brand-muted, #737f95);
-  font-size: 14px;
-}
-
-.cw-heading .cw-eyebrow {
-  margin: 0 0 8px;
-  color: var(--cw-accent-dark);
-  font-size: 14px;
-  font-weight: 650;
-}
-
 .cw-demo-notice {
   display: flex;
   align-items: flex-start;

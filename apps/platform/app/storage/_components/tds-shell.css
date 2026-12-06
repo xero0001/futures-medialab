@@ -30,20 +30,6 @@
   font-size: 18px;
 }
 
-.cw-tds .tds-header-divider {
-  width: 1px;
-  height: 22px;
-  flex-shrink: 0;
-  background: #e5e8eb;
-}
-
-.cw-tds .tds-header-label {
-  color: #6b7684;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .cw-tds .cw-topbar .cw-top-actions {
   gap: 12px;
 }
@@ -281,13 +267,6 @@
 .cw-tds .tds-sidebar-foot > .cw-nav-item:hover {
   background: #f2f4f6;
   color: #333d4b;
-}
-
-@media (max-width: 1100px) {
-  .cw-tds .tds-header-label,
-  .cw-tds .tds-header-divider {
-    display: none;
-  }
 }
 
 @media (max-width: 1020px) {

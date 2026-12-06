@@ -106,7 +106,6 @@ function WorkspaceContent({
   mode,
   initialLocale: locale,
   organizationName,
-  status,
   userName,
   variant = "default",
 }: CreatorWorkspaceProps) {
@@ -507,25 +506,10 @@ function WorkspaceContent({
                 <Menu size={22} aria-hidden="true" />
               )}
             </button>
-            {isTds ? (
-              <div className="tds-brand-area">
-                <Wordmark href={`/?lang=${locale}`} />
-                <span className="tds-header-divider" aria-hidden="true" />
-                <span className="tds-header-label">
-                  {t("Workspace", "워크스페이스", "工作区")}
-                </span>
-              </div>
-            ) : (
+            <div className="tds-brand-area">
               <Wordmark href={`/?lang=${locale}`} />
-            )}
+            </div>
             <div className="cw-top-actions">
-              {!isTds && (
-                <span className="cw-status">
-                  {status === "PENDING"
-                    ? t("Approval pending", "승인 대기", "待审核")
-                    : t("Brand workspace", "브랜드 작업 공간", "品牌工作区")}
-                </span>
-              )}
               <LanguageSwitcher
                 locale={locale}
                 label={t("Language", "언어", "语言")}
@@ -619,15 +603,6 @@ function WorkspaceContent({
         <div className={isTds ? undefined : shellStyles.content}>
           <div className="cw-heading">
             <div>
-              {isTds && (
-                <p>
-                  {t(
-                    "Workspace / Creator discovery",
-                    "워크스페이스 / 크리에이터 탐색",
-                    "工作区 / 达人探索",
-                  )}
-                </p>
-              )}
               <h1>
                 {isTds
                   ? t(
