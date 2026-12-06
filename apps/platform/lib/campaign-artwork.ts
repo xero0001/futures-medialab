@@ -1,3 +1,5 @@
+import { getDemoCampaignArtwork } from "./campaign-demo";
+
 export type CampaignArtwork = {
   gameName: string | null;
   coverImageUrl: string | null;
@@ -16,5 +18,20 @@ export function campaignArtwork(coverImageUrl: string | null | undefined, requir
     coverImageUrl: coverImageUrl === "/demo/nte/city-key-art.jpg" ? coverImageUrl : null,
     gameIconUrl: game.iconUrl === "/demo/nte/game-icon.png" ? game.iconUrl : null,
     gameSourceUrl: game.sourceUrl === "https://nte.perfectworld.com/kr/" ? game.sourceUrl : null,
+  };
+}
+
+export function campaignCardArtwork(campaign: {
+  id: string;
+  requirements: unknown;
+  brandOrganizationId?: string;
+  coverImageUrl?: string | null;
+  game?: { verified: boolean; thumbnailUrl: string } | null;
+}): CampaignArtwork {
+  const artwork = campaignArtwork(campaign.coverImageUrl, campaign.requirements);
+  return {
+    ...artwork,
+    coverImageUrl: artwork.coverImageUrl ?? getDemoCampaignArtwork(campaign),
+    gameIconUrl: artwork.gameIconUrl ?? (campaign.game?.verified && campaign.game.thumbnailUrl !== "/games/placeholder.svg" ? campaign.game.thumbnailUrl : null),
   };
 }

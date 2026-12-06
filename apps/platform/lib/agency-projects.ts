@@ -6,10 +6,9 @@ import { hasApprovedTestWorkspaceAccess } from "./test-workspace-access";
 import {
   canAccessCampaign,
   DEMO_CAMPAIGN_BRAND_ID,
-  getDemoCampaignArtwork,
   isDemoCampaign,
 } from "./campaign-demo";
-import { campaignArtwork } from "./campaign-artwork";
+import { campaignCardArtwork } from "./campaign-artwork";
 import { fail, json, rateLimit, workspaceBoundary } from "./workspace-api";
 import type {
   AgencyAssignedCampaign,
@@ -52,6 +51,7 @@ function assignedCampaignSelect(organizationId: string) {
     requirements: true,
     brandOrganizationId: true,
     coverImageUrl: true,
+    game: { select: { verified: true, thumbnailUrl: true } },
     applications: {
       where: {
         agencyOrganizationId: organizationId,
@@ -195,7 +195,6 @@ function projectDto(
   if (reports.length) availableStages.push("reporting");
   if (payouts.length) availableStages.push("settlement");
   if (acceptedApplication) availableStages.push("records");
-  const artwork = campaignArtwork(row.coverImageUrl, row.requirements);
   return {
     campaignId: row.id,
     campaignTitle: row.title.slice(0, 160),
@@ -207,8 +206,7 @@ function projectDto(
     updatedAt: row.updatedAt.toISOString(),
     isDemo: isDemoCampaign(row),
     isClosed: row.status === "COMPLETED" || row.status === "CANCELED",
-    ...artwork,
-    coverImageUrl: artwork.coverImageUrl ?? getDemoCampaignArtwork(row),
+    ...campaignCardArtwork(row),
     assignment: {
       acceptedApplication,
       officialProposalItems,

@@ -196,125 +196,11 @@
   font-size: 14px;
   line-height: 22px;
 }
-.agency-montage .cwa-column-picker {
-  width: max-content;
-  min-width: 12rem;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 24px;
-}
-@media (min-width: 1024px) {
-  .agency-montage .cwa-offers-board[data-columns="4"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px 20px;
-  }
-  .agency-montage .cwa-offers-board[data-columns="5"] {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 28px 16px;
-  }
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer {
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-art {
-  display: block;
-  width: 100%;
-  margin: 0;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer-body {
-  padding: 12px 6px 0;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer h2 {
-  margin: 0 0 6px;
-  font-weight: 600;
-}
-.agency-montage .cwa-marketplace .cwa-offers-board .cwa-offer h2 > button {
-  min-height: 0;
-}
-.agency-montage .cwa-marketplace .cwa-offer {
-  position: relative;
-}
-.agency-montage .cwa-marketplace .cwa-offer-body {
-  position: static;
-}
-.agency-montage .cwa-offer h2 button::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 12px;
-  content: "";
-}
-.agency-montage .cwa-offer:focus-within,
-.agency-montage .cwa-offer:hover h2 {
-  color: var(--agency-blue);
-}
-.agency-montage .cwa-offer:focus-within {
-  outline: 2px solid var(--agency-blue);
-  outline-offset: 4px;
-}
-.agency-montage .cwa-campaign-facts,
-.agency-montage .cwa-campaign-audience,
-.agency-montage .cwa-closing,
-.agency-montage .cwa-channel-icons {
+.agency-montage .cwa-recruitment { color: var(--agency-muted); font-size: 12px; font-weight: 600; }
+.agency-montage .cwa-campaign-audience {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-.agency-montage .cwa-campaign-facts {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-.agency-montage .cwa-recruitment-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-}
-.agency-montage .cwa-recruitment {
-  display: inline-grid;
-  gap: 3px;
-  color: var(--agency-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.agency-montage .cwa-recruitment [role="progressbar"] {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--agency-line);
-}
-.agency-montage .cwa-channel-icons > span {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 25px;
-  min-height: 25px;
-  color: var(--agency-ink);
-}
-.agency-montage .cwa-channel-icons svg {
-  width: 19px;
-  height: 19px;
-}
-.agency-montage .cwa-closing {
-  border-radius: 6px;
-  padding: 3px 7px;
-  color: var(--agency-blue-hover);
-  background: var(--agency-blue-soft);
-  font-size: 13px;
-  font-weight: 600;
-}
-.agency-montage .cwa-campaign-audience {
   color: var(--agency-muted);
   font-size: 13px;
 }
@@ -595,14 +481,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 1023px) {
-  .agency-montage .cwa-marketplace .cwa-offers-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .agency-montage .cwa-column-picker {
-    display: none;
-  }
-}
 @media (max-width: 640px) {
   .agency-montage .cwa-heading.cwa-offers-heading {
     flex-direction: row;
@@ -642,9 +520,6 @@
   }
   .agency-montage .cwa-date-range > div > span {
     display: none;
-  }
-  .agency-montage .cwa-marketplace .cwa-offers-board {
-    grid-template-columns: minmax(0, 1fr);
   }
   .agency-montage .workspace-tabs {
     padding-inline: 16px;

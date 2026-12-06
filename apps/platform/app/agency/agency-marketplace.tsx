@@ -5,35 +5,28 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ClipboardList,
   FileText,
   FolderOpen,
   Gamepad2,
-  Twitch,
   RefreshCw,
   Search,
   Users,
   X,
 } from "lucide-react";
 import {
-  ProgressIndicator,
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@montage-ui/core";
-import {
-  IconLogoFacebookColor,
-  IconLogoInstagramColor,
-  IconLogoX,
-  IconLogoYoutubeColor,
-} from "@montage-ui/icon";
-import {
-  campaignDay,
-  campaignTimeZone,
-  closingLabel,
-} from "../../lib/campaign-deadline";
+  CampaignCard,
+  CampaignColumnPicker,
+  RecruitmentDeadline,
+  CampaignGrid,
+  CampaignPlatforms,
+  CampaignProgress,
+  platformOptions,
+  type CampaignColumns,
+} from "../_components/workspace/campaign-card";
+import { campaignDay, campaignTimeZone } from "../../lib/campaign-deadline";
 import type {
   AgencyApplication,
   AgencyCampaign,
@@ -70,7 +63,6 @@ type Mutation =
       proposedAmount?: string;
     }
   | { action: "withdraw"; applicationId: string };
-const columnOptions = [3, 4, 5] as const;
 const defaultFilters = {
   query: "",
   platform: "",
@@ -79,59 +71,6 @@ const defaultFilters = {
   end: "",
   sort: "newest",
 };
-const themes = ["violet", "cyan", "blue", "green", "rose"];
-
-function channelImage(src: string) {
-  return <Image src={src} alt="" width={19} height={19} unoptimized />;
-}
-
-const platformOptions = [
-  {
-    value: "chzzk",
-    label: "치지직",
-    icon: channelImage("/platform-icons/chzzk.png"),
-  },
-  {
-    value: "soop",
-    label: "SOOP",
-    icon: channelImage("/platform-icons/soop.png"),
-  },
-  { value: "youtube", label: "YouTube", icon: <IconLogoYoutubeColor /> },
-  {
-    value: "tiktok",
-    label: "TikTok",
-    icon: channelImage("/platform-icons/tiktok.svg"),
-  },
-  { value: "instagram", label: "Instagram", icon: <IconLogoInstagramColor /> },
-  { value: "twitch", label: "Twitch", icon: <Twitch /> },
-  { value: "x", label: "X", icon: <IconLogoX /> },
-  { value: "facebook", label: "Facebook", icon: <IconLogoFacebookColor /> },
-];
-
-function CampaignPlatforms({ platforms }: { platforms: string[] }) {
-  return (
-    <span className="cwa-channel-icons">
-      {platforms.map((value) => {
-        const channel = platformOptions.find(
-          (option) => option.value === value,
-        );
-        return channel ? (
-          <span
-            key={value}
-            role="img"
-            aria-label={channel.label}
-            title={channel.label}
-          >
-            {channel.icon}
-          </span>
-        ) : (
-          <span key={value}>{value}</span>
-        );
-      })}
-    </span>
-  );
-}
-
 function RecruitmentProgress({
   campaign,
   locale,
@@ -154,19 +93,17 @@ function RecruitmentProgress({
     `已招募 ${count} 人`,
   );
   return (
-    <span className="cwa-recruitment">
-      {label}
-      <ProgressIndicator
-        aria-label={agencyText(
-          locale,
-          "Creator recruitment",
-          "크리에이터 모집 진행률",
-          "创作者招募进度",
-        )}
-        aria-valuetext={label}
-        percent={Math.min(100, (recruitedCount / recruitmentTarget) * 100)}
-      />
-    </span>
+    <CampaignProgress
+      completed={recruitedCount}
+      total={recruitmentTarget}
+      label={label}
+      ariaLabel={agencyText(
+        locale,
+        "Creator recruitment",
+        "크리에이터 모집 진행률",
+        "创作者招募进度",
+      )}
+    />
   );
 }
 
@@ -279,7 +216,7 @@ export function AgencyMarketplace({
   const [errorCode, setErrorCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<"applied" | "withdrawn" | "">("");
-  const [columns, setColumns] = useState<(typeof columnOptions)[number]>(3);
+  const [columns, setColumns] = useState<CampaignColumns>(3);
   const [filters, setFilters] = useState(defaultFilters);
   const [applicationStatus, setApplicationStatus] = useState("");
   const [applicationQuery, setApplicationQuery] = useState("");
@@ -499,23 +436,11 @@ export function AgencyMarketplace({
     <div className={`cwa-marketplace cwa-marketplace-${section}`}>
       <div className="cwa-catalog-toolbar">
         {section === "offers" ? (
-          <SegmentedControl
-            className="cwa-column-picker"
-            size="small"
-            aria-label={t("Campaign grid columns", "캠페인 열 수", "活动列数")}
-            value={String(columns)}
-            onValueChange={(value) =>
-              setColumns(
-                columnOptions.find((count) => count === Number(value)) ?? 3,
-              )
-            }
-          >
-            {columnOptions.map((count) => (
-              <SegmentedControlItem key={count} value={String(count)}>
-                {t(`${count} columns`, `${count}열`, `${count} 列`)}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
+          <CampaignColumnPicker
+            columns={columns}
+            onChange={setColumns}
+            locale={locale}
+          />
         ) : (
           <p>
             {t(
@@ -710,11 +635,8 @@ export function AgencyMarketplace({
             </div>
           </div>
           {offers.length ? (
-            <div className="cwa-offers cwa-offers-board" data-columns={columns}>
+            <CampaignGrid columns={columns}>
               {offers.map((campaign, index) => {
-                const title = campaign.isDemo
-                  ? campaign.title.replace(/^\[Demo\]\s*/i, "")
-                  : campaign.title;
                 const expired =
                   now !== null &&
                   Boolean(
@@ -722,89 +644,50 @@ export function AgencyMarketplace({
                     new Date(campaign.applicationDeadline).getTime() <= now,
                   );
                 return (
-                  <article className="cwa-offer" key={campaign.id}>
-                    <div
-                      className={`cwa-offer-art cwa-theme-${themes[index % themes.length]}${campaign.artworkUrl ? " has-artwork" : ""}`}
-                    >
-                      {campaign.artworkUrl ? (
-                        <>
-                          <Image
-                            className="cwa-art-image"
-                            loading={index < columns ? "eager" : "lazy"}
-                            src={campaign.artworkUrl}
-                            alt=""
-                            fill
-                            sizes={`(max-width: 640px) 100vw, (max-width: 1023px) 50vw, ${Math.floor(100 / columns)}vw`}
-                          />
-                          <span className="cwa-art-shade" aria-hidden="true" />
-                        </>
-                      ) : (
-                        <>
-                          <span className="cwa-art-orbit" />
-                          <Gamepad2
-                            className="cwa-art-icon"
-                            size={104}
-                            aria-hidden="true"
-                          />
-                        </>
-                      )}
-                      <span className="cwa-card-badge">
-                        {campaign.application
-                          ? applicationLabel(
-                              campaign.application.status,
-                              locale,
-                            )
-                          : expired
-                            ? t("Closed", "마감", "已截止")
-                            : t("Recruiting", "모집 중", "招募中")}
-                      </span>
-                      {campaign.isDemo && (
-                        <span className="cwa-demo-badge">DEMO</span>
-                      )}
-                    </div>
-                    <div className="cwa-offer-body">
-                      <div className="cwa-campaign-facts">
-                        <CampaignPlatforms platforms={campaign.platforms} />
-                        <div className="cwa-recruitment-meta">
-                          {campaign.applicationDeadline && now !== null && (
-                            <time
-                              dateTime={campaign.applicationDeadline}
-                              className="cwa-closing"
-                            >
-                              <CalendarDays size={14} aria-hidden />
-                              {closingLabel(
-                                campaign.applicationDeadline,
-                                now,
-                                locale,
-                              )}
-                            </time>
-                          )}
-                          <RecruitmentProgress
-                            campaign={campaign}
+                  <CampaignCard
+                    key={campaign.id}
+                    title={campaign.title}
+                    artwork={campaign.artworkUrl}
+                    icon={campaign.gameIconUrl}
+                    platforms={campaign.platforms}
+                    demo={campaign.isDemo}
+                    index={index}
+                    columns={columns}
+                    onOpen={() => setSelectedId(campaign.id)}
+                    status={
+                      campaign.application
+                        ? applicationLabel(campaign.application.status, locale)
+                        : expired
+                          ? t("Closed", "마감", "已截止")
+                          : t("Recruiting", "모집 중", "招募中")
+                    }
+                    meta={
+                      <>
+                        {campaign.applicationDeadline && now !== null && (
+                          <RecruitmentDeadline
+                            value={campaign.applicationDeadline}
+                            now={now}
                             locale={locale}
                           />
-                        </div>
-                      </div>
-                      <h2>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(campaign.id)}
-                        >
-                          {title}
-                        </button>
-                      </h2>
-                      <div className="cwa-campaign-audience">
-                        <Users size={14} aria-hidden />
-                        <span>
-                          {copy.followers} · {audience(campaign)}
-                        </span>
-                        <ArrowUpRight size={16} aria-hidden />
-                      </div>
+                        )}
+                        <RecruitmentProgress
+                          campaign={campaign}
+                          locale={locale}
+                        />
+                      </>
+                    }
+                  >
+                    <div className="cwa-campaign-audience">
+                      <Users size={14} aria-hidden />
+                      <span>
+                        {copy.followers} · {audience(campaign)}
+                      </span>
+                      <ArrowUpRight size={16} aria-hidden />
                     </div>
-                  </article>
+                  </CampaignCard>
                 );
               })}
-            </div>
+            </CampaignGrid>
           ) : (
             <section className="cwa-empty">
               <Search size={34} aria-hidden="true" />

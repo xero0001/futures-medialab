@@ -23,6 +23,8 @@ export type BrandCampaignBrief = {
   compositionPreference: BrandCompositionPreference | null;
 };
 export type BrandCampaign = CampaignArtwork & {
+  isDemo: boolean;
+  recruitmentTarget: number | null;
   id: string;
   title: string;
   summary: string;

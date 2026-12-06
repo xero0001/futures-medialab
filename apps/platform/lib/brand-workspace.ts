@@ -2,6 +2,7 @@ import {
   campaignFieldsFromBrief,
   createInitialIntake,
   isValidRecruitmentDeadline,
+  offerRecruitmentTarget,
 } from "@futures-medialab/database/brand-intake";
 import {
   originalProposalDeadline,
@@ -24,7 +25,8 @@ import {
 import type { BrandProposalSummary } from "@futures-medialab/database/proposal-types";
 import { getAuth } from "./auth";
 import { campaignIdSchema } from "./campaign-validation";
-import { campaignArtwork } from "./campaign-artwork";
+import { isDemoCampaign } from "./campaign-demo";
+import { campaignCardArtwork } from "./campaign-artwork";
 import { listBrandProductionItems } from "@futures-medialab/database/production";
 import type { BrandProductionItem } from "@futures-medialab/database/production-types";
 import { listBrandReportingItems } from "@futures-medialab/database/reporting";
@@ -169,7 +171,9 @@ function campaignDto(
     id: row.id,
     title: row.title,
     summary: row.summary,
-    ...campaignArtwork(row.coverImageUrl, row.requirements),
+    ...campaignCardArtwork(row),
+    isDemo: isDemoCampaign(row),
+    recruitmentTarget: row.type === "OPEN_BIDDING" ? offerRecruitmentTarget(row.requirements) : null,
     ...(game && {
       gameName: game.title,
       gameIconUrl: game.thumbnailUrl,

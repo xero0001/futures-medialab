@@ -615,6 +615,24 @@ test("campaign artwork exposes only approved local demo assets, never arbitrary 
   assert.equal((await read()).coverImageUrl, null);
 });
 
+test("brand campaign cards use the game's demo cover and effective recruitment target", async () => {
+  const { api, store } = fixture();
+  await api.mutateBrandCampaign(request(input()));
+  const campaign = store.campaigns[0];
+  campaign.id = "fm-demo-campaign-genshin";
+  campaign.type = "OPEN_BIDDING";
+  campaign.requirements.demo = true;
+  const card = async () => (await (await api.brandWorkspace(request())).json()).campaigns[0];
+  const initial = await card();
+  assert.equal(initial.coverImageUrl, "/campaign-art/agency/genshin.webp");
+  assert.equal(initial.isDemo, true);
+  assert.equal(initial.recruitmentTarget, campaign.requirements.brandBrief.creatorCount);
+  campaign.requirements.supplierOffer = { recruitmentTarget: 7 };
+  assert.equal((await card()).recruitmentTarget, 7);
+  campaign.requirements.demo = false;
+  assert.equal((await card()).coverImageUrl, null);
+});
+
 test("reporting summary retains the last public snapshot while an update is reviewed and excludes previous proposal work", async () => {
   const { api, store } = fixture();
   const created = await (await api.mutateBrandCampaign(request(input()))).json();

@@ -31,6 +31,7 @@ export type AgencyCampaign = {
   status: string;
   isDemo: boolean;
   artworkUrl: string | null;
+  gameIconUrl: string | null;
   application: AgencyApplication | null;
 };
 

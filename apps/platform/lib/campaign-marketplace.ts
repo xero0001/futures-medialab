@@ -5,7 +5,6 @@ import { hasApprovedTestWorkspaceAccess } from "./test-workspace-access";
 import {
   canAccessCampaign,
   DEMO_CAMPAIGN_BRAND_ID,
-  getDemoCampaignArtwork,
   isDemoCampaign,
 } from "./campaign-demo";
 import {
@@ -22,6 +21,7 @@ import {
   verifyOrigin,
   workspaceBoundary,
 } from "./workspace-api";
+import { campaignCardArtwork } from "./campaign-artwork";
 import { offerRecruitmentTarget } from "@futures-medialab/database/brand-intake";
 import { supplierOfferCap } from "./supplier-offer";
 import type {
@@ -136,6 +136,8 @@ export async function agencyCampaigns(request: Request) {
               platforms: true,
               regions: true,
               categories: true,
+              coverImageUrl: true,
+              game: { select: { verified: true, thumbnailUrl: true } },
               followerMin: true,
               followerMax: true,
               currency: true,
@@ -167,13 +169,14 @@ export async function agencyCampaigns(request: Request) {
           applications: own,
           campaigns: campaigns
             .filter((campaign) => canAccessCampaign(campaign, testAccess))
-            .map(
-              ({
+            .map((campaign) => {
+              const {
                 requirements,
                 applications: selections,
                 brandOrganizationId,
-                ...campaign
-              }) => ({
+              } = campaign;
+              const artwork = campaignCardArtwork(campaign);
+              return {
                 id: campaign.id,
                 title: campaign.title,
                 summary: campaign.summary,
@@ -185,11 +188,8 @@ export async function agencyCampaigns(request: Request) {
                 currency: campaign.currency,
                 status: campaign.status,
                 isDemo: isDemoCampaign({ requirements, brandOrganizationId }),
-                artworkUrl: getDemoCampaignArtwork({
-                  id: campaign.id,
-                  requirements,
-                  brandOrganizationId,
-                }),
+                artworkUrl: artwork.coverImageUrl,
+                gameIconUrl: artwork.gameIconUrl,
                 recruitmentTarget: offerRecruitmentTarget(requirements),
                 recruitedCount: new Set(
                   selections.flatMap(({ rows, creators }) =>
@@ -204,8 +204,8 @@ export async function agencyCampaigns(request: Request) {
                   own.find(
                     (application) => application.campaignId === campaign.id,
                   ) ?? null,
-              }),
-            ),
+              };
+            }),
         };
       },
       {

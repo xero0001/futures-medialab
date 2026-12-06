@@ -21,12 +21,6 @@ import {
   TabList,
   TabListItem,
   TabPanel,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeadCell,
-  TableRow,
   Typography,
 } from "@montage-ui/core";
 import {
@@ -63,7 +57,7 @@ import { BrandActionCenter } from "./brand-action-center";
 import { useBrandActivity } from "./brand-activity-provider";
 import { BrandInbox } from "./brand-inbox";
 import { BrandCampaignOverview } from "./brand-campaign-overview";
-import { BrandCampaignLink } from "./brand-campaign-link";
+import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, RecruitmentDeadline, type CampaignColumns } from "../../_components/workspace/campaign-card";
 import { BrandCampaignProgress } from "./brand-campaign-progress";
 import { BrandDocumentsPanel } from "./brand-documents-panel";
 import styles from "./live-brand-workspace.module.css";
@@ -718,7 +712,7 @@ function Home({ data, locale }: { data: BrandWorkspace; locale: Locale }) {
         hasMoreCampaigns={data.hasMoreCampaigns}
       >
         {active.length ? (
-          <CampaignTable campaigns={active} locale={locale} compact />
+          <CampaignCards campaigns={active} locale={locale} compact />
         ) : (
           <EmptyState
             icon={<IconMegaphone />}
@@ -739,7 +733,25 @@ function Home({ data, locale }: { data: BrandWorkspace; locale: Locale }) {
   );
 }
 
-function CampaignTable({
+function campaignCardPath(campaign: BrandCampaign, now: number) {
+  if (campaign.status === "DRAFT") return requestDraftPath(campaign);
+  const path = campaignPath(campaign.id);
+  if (
+    campaign.status === "COMPLETED" &&
+    campaign.invoiceSummary.issued + campaign.invoiceSummary.paid > 0
+  )
+    return `${path}?tab=settlement`;
+  if (
+    campaign.reportingSummary.published > 0 &&
+    campaign.productionSummary.total === campaign.productionSummary.approved
+  )
+    return `${path}?tab=performance`;
+  if (campaign.productionSummary.total > 0) return `${path}?tab=production`;
+  if (hasReviewableProposal(campaign, now)) return `${path}?tab=proposal`;
+  return path;
+}
+
+function CampaignCards({
   campaigns,
   locale,
   compact = false,
@@ -750,94 +762,105 @@ function CampaignTable({
 }) {
   const t = copyFor(locale);
   const [now] = useState(() => Date.now());
+  const [columns, setColumns] = useState<CampaignColumns>(3);
   return (
-    <div className={styles.tableWrap}>
-      <Table className={styles.table}>
-        <caption className={styles.srOnly}>
-          {t("캠페인 목록", "Campaign list", "活动列表")}
-        </caption>
-        <TableHead>
-          <TableRow>
-            <TableHeadCell>{t("캠페인", "Campaign", "活动")}</TableHeadCell>
-            <TableHeadCell>{t("진행 상태", "Status", "状态")}</TableHeadCell>
-            {!compact && (
-              <TableHeadCell>
-                {t("요청 예산", "Requested budget", "预算")}
-              </TableHeadCell>
-            )}
-            <TableHeadCell>
-              {t("다음 단계", "Next step", "下一步")}
-            </TableHeadCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {campaigns.map((campaign) => (
-            <TableRow key={campaign.id}>
-              <TableCell>
-                <BrandCampaignLink
-                  campaign={campaign}
-                  locale={locale}
-                  href={hrefFor(
-                    campaign.status === "DRAFT" ? requestDraftPath(campaign) : `${campaignPath(campaign.id)}${campaign.status === "COMPLETED" && campaign.invoiceSummary.issued + campaign.invoiceSummary.paid > 0 ? "?tab=settlement" : campaign.reportingSummary.published > 0 && campaign.productionSummary.total === campaign.productionSummary.approved ? "?tab=performance" : campaign.productionSummary.total > 0 ? "?tab=production" : hasReviewableProposal(campaign, now) ? "?tab=proposal" : ""}`,
-                    locale,
+    <section
+      className={styles.campaignCards}
+      aria-label={t("캠페인 목록", "Campaign list", "活动列表")}
+    >
+      <CampaignColumnPicker
+        locale={locale}
+        columns={columns}
+        onChange={setColumns}
+      />
+      <CampaignGrid columns={columns}>
+        {campaigns.map((campaign, index) => {
+          const production = campaign.productionSummary;
+          const recruiting =
+            campaign.type === "OPEN_BIDDING" &&
+            ["DRAFT", "REVIEW", "RECRUITING"].includes(campaign.status);
+          const deadline = recruiting
+            ? campaign.applicationDeadline
+            : campaign.contentDeadline;
+          return (
+            <CampaignCard
+              key={campaign.id}
+              title={campaign.title}
+              artwork={campaign.coverImageUrl}
+              icon={campaign.gameIconUrl}
+              platforms={campaign.platforms}
+              demo={campaign.isDemo}
+              columns={columns}
+              index={index}
+              href={hrefFor(campaignCardPath(campaign, now), locale)}
+              status={<Status campaign={campaign} t={t} />}
+              meta={
+                <>
+                  {deadline &&
+                    (recruiting && campaign.status === "RECRUITING" ? (
+                      <RecruitmentDeadline
+                        value={deadline}
+                        now={now}
+                        locale={locale}
+                      />
+                    ) : (
+                      <CampaignDeadline value={deadline}>
+                        {recruiting
+                          ? t("모집 마감", "Recruitment closes", "招募截止")
+                          : t("콘텐츠 마감", "Content due", "内容截止")}{" "}
+                        {dateLabel(deadline, locale)}
+                      </CampaignDeadline>
+                    ))}
+                  {recruiting && campaign.recruitmentTarget !== null && (
+                    <span className={styles.recruitmentTarget}>
+                      {t(
+                        `모집 목표 ${campaign.recruitmentTarget}명`,
+                        `Target: ${campaign.recruitmentTarget} creators`,
+                        `招募目标 ${campaign.recruitmentTarget} 人`,
+                      )}
+                    </span>
                   )}
-                />
-              </TableCell>
-              <TableCell>
-                <div className={styles.statusStack}>
-                  {campaign.status === "DRAFT" ? (
-                    <Link href={hrefFor(requestDraftPath(campaign), locale)}>
-                      <Status campaign={campaign} t={t} />
-                    </Link>
-                  ) : <Status campaign={campaign} t={t} />}
-                  {campaign.reportingSummary.published > 0 &&
-                    campaign.productionSummary.total >
-                      campaign.productionSummary.approved && (
-                      <Link
-                        href={hrefFor(
-                          `${campaignPath(campaign.id)}?tab=performance`,
-                          locale,
-                        )}
-                      >
-                        <StatusBadge tone="green" size="small">
-                          {t(
-                            `성과 ${campaign.reportingSummary.published}건 공개`,
-                            `${campaign.reportingSummary.published} reports published`,
-                            `${campaign.reportingSummary.published} 项成效已公开`,
-                          )}
-                        </StatusBadge>
-                      </Link>
+                  <ContentApprovalProgress
+                    completed={production.approved}
+                    total={production.total}
+                    locale={locale}
+                  />
+                </>
+              }
+            >
+              <span>
+                {campaign.type === "MANAGED"
+                  ? t("맞춤형", "Managed", "定制")
+                  : t("모집형", "Open", "公开招募")}
+                {!compact &&
+                  ` · ${t("요청 예산", "Requested budget", "预算")} ${amountLabel(campaign, locale)}`}
+              </span>
+              <strong className={styles.cardNext}>
+                {nextStep(campaign, t, now)}
+              </strong>
+              {campaign.reportingSummary.published > 0 &&
+                production.total > production.approved && (
+                  <Link
+                    className={styles.reportLink}
+                    href={hrefFor(
+                      `${campaignPath(campaign.id)}?tab=performance`,
+                      locale,
                     )}
-                </div>
-              </TableCell>
-              {!compact && (
-                <TableCell>
-                  <span className={styles.money}>
-                    {amountLabel(campaign, locale)}
-                  </span>
-                </TableCell>
-              )}
-              <TableCell>
-                <Typography
-                  as="span"
-                  variant="caption1"
-                  className={styles.nextStep}
-                >
-                  {nextStep(campaign, t, now)}
-                </Typography>
-                <Typography
-                  as="span"
-                  variant="caption1"
-                  className={styles.muted}
-                >
-                  {dateLabel(campaign.updatedAt, locale)}
-                </Typography>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+                  >
+                    <StatusBadge tone="green" size="small">
+                      {t(
+                        `성과 ${campaign.reportingSummary.published}건 공개`,
+                        `${campaign.reportingSummary.published} reports published`,
+                        `${campaign.reportingSummary.published} 项成效已公开`,
+                      )}
+                    </StatusBadge>
+                  </Link>
+                )}
+            </CampaignCard>
+          );
+        })}
+      </CampaignGrid>
+    </section>
   );
 }
 
@@ -1044,7 +1067,7 @@ function Campaigns({ data, locale }: { data: BrandWorkspace; locale: Locale }) {
             className={styles.campaignResults}
           >
             {campaigns.length ? (
-              <CampaignTable campaigns={campaigns} locale={locale} />
+              <CampaignCards campaigns={campaigns} locale={locale} />
             ) : (
               <EmptyState
                 icon={<IconMegaphone />}
@@ -1290,7 +1313,8 @@ function CampaignDetail({
                       />
                       <figcaption>
                         <span>
-                          {campaign.gameName} · © Hotta Studio / Perfect World
+                          {campaign.gameName ?? campaign.title.replace(/^\[Demo\]\s*/i, "")}
+                          {campaign.coverImageUrl === "/demo/nte/city-key-art.jpg" && " · © Hotta Studio / Perfect World"}
                         </span>
                         {campaign.gameSourceUrl && (
                           <a
