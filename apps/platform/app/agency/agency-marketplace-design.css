@@ -47,25 +47,6 @@
   background: #4338bc;
   color: #fff;
 }
-.cwa-marketplace .cwa-view-toggle {
-  min-height: 37px;
-  border: 1px solid #e3e6ed;
-  border-radius: 7px;
-  background: #f3f4f7;
-  padding: 3px;
-}
-.cwa-marketplace .cwa-view-toggle > button {
-  gap: 6px;
-  border-radius: 4px;
-  padding: 5px 10px;
-  color: #737d90;
-  font-size: 13px;
-}
-.cwa-marketplace .cwa-view-toggle > button.is-active {
-  background: #fff;
-  color: #3f4a61;
-  box-shadow: 0 1px 4px #2230430b;
-}
 .cwa-marketplace .cwa-demo-notice {
   display: flex;
   align-items: flex-start;
@@ -399,34 +380,6 @@
   background: var(--market-indigo);
   color: #fff;
 }
-.cwa-marketplace .cwa-offers-list {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 13px;
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer-art {
-  width: calc(100% - 20px);
-  height: calc(100% - 20px);
-  min-height: 170px;
-  aspect-ratio: auto;
-  margin: 10px;
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer-body {
-  padding: 18px;
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer h2 {
-  font-size: 18px;
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer h2 > button {
-  min-height: 0;
-}
-.cwa-marketplace .cwa-offers-list .cwa-offer-footer {
-  margin-top: 12px;
-  padding-top: 10px;
-}
 .cwa-marketplace .cwa-empty {
   min-height: 280px;
   border: 1px solid var(--market-line);
@@ -700,12 +653,6 @@
   .cwa-marketplace .cwa-filter-grid.cwa-live-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cwa-marketplace .cwa-offers-list .cwa-offer {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
-  .cwa-marketplace .cwa-offers-list .cwa-offer-body {
-    padding: 13px;
-  }
 }
 @media (max-width: 560px) {
   .cwa-catalog-toolbar {
@@ -759,14 +706,6 @@
   }
   .cwa-marketplace .cwa-offer-body {
     padding: 13px;
-  }
-  .cwa-marketplace .cwa-offers-list .cwa-offer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cwa-marketplace .cwa-offers-list .cwa-offer-art {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 2.4;
   }
   .cwa-application-tabs {
     gap: 16px;

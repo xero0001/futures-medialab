@@ -13,13 +13,12 @@ import {
   FolderOpen,
   Gamepad2,
   Twitch,
-  LayoutGrid,
-  List,
   RefreshCw,
   Search,
   Users,
   X,
 } from "lucide-react";
+import { SegmentedControl, SegmentedControlItem } from "@montage-ui/core";
 import {
   IconLogoFacebookColor,
   IconLogoInstagramColor,
@@ -237,7 +236,7 @@ export function AgencyMarketplace({
   const [errorCode, setErrorCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<"applied" | "withdrawn" | "">("");
-  const [view, setView] = useState<"board" | "list">("board");
+  const [columns, setColumns] = useState<3 | 5>(3);
   const [filters, setFilters] = useState(defaultFilters);
   const [applicationStatus, setApplicationStatus] = useState("");
   const [applicationQuery, setApplicationQuery] = useState("");
@@ -457,30 +456,19 @@ export function AgencyMarketplace({
     <div className={`cwa-marketplace cwa-marketplace-${section}`}>
       <div className="cwa-catalog-toolbar">
         {section === "offers" ? (
-          <div
-            className="cwa-view-toggle"
-            role="group"
-            aria-label={t("Display mode", "표시 방식", "显示方式")}
+          <SegmentedControl
+            className="cwa-column-picker"
+            size="small"
+            aria-label={t("Campaign grid columns", "캠페인 열 수", "活动列数")}
+            value={String(columns)}
+            onValueChange={(value) => setColumns(value === "5" ? 5 : 3)}
           >
-            <button
-              type="button"
-              aria-pressed={view === "list"}
-              className={view === "list" ? "is-active" : ""}
-              onClick={() => setView("list")}
-            >
-              <List size={17} aria-hidden="true" />
-              {copy.list}
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "board"}
-              className={view === "board" ? "is-active" : ""}
-              onClick={() => setView("board")}
-            >
-              <LayoutGrid size={17} aria-hidden="true" />
-              {copy.board}
-            </button>
-          </div>
+            {[3, 5].map((count) => (
+              <SegmentedControlItem key={count} value={String(count)}>
+                {t(`${count} columns`, `${count}열`, `${count} 列`)}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
         ) : (
           <p>
             {t(
@@ -675,7 +663,7 @@ export function AgencyMarketplace({
             </div>
           </div>
           {offers.length ? (
-            <div className={`cwa-offers cwa-offers-${view}`}>
+            <div className="cwa-offers cwa-offers-board" data-columns={columns}>
               {offers.map((campaign, index) => {
                 const title = campaign.isDemo
                   ? campaign.title.replace(/^\[Demo\]\s*/i, "")
@@ -695,15 +683,11 @@ export function AgencyMarketplace({
                         <>
                           <Image
                             className="cwa-art-image"
-                            loading={index < 3 ? "eager" : "lazy"}
+                            loading={index < columns ? "eager" : "lazy"}
                             src={campaign.artworkUrl}
                             alt=""
                             fill
-                            sizes={
-                              view === "list"
-                                ? "(max-width: 560px) 100vw, 230px"
-                                : "(max-width: 640px) 100vw, (max-width: 1199px) 50vw, 33vw"
-                            }
+                            sizes={`(max-width: 640px) 100vw, (max-width: 1023px) 50vw, ${columns === 5 ? "20vw" : "33vw"}`}
                           />
                           <span className="cwa-art-shade" aria-hidden="true" />
                         </>

@@ -199,6 +199,19 @@ export function FormSelect({
     <span
       className={["fm-form-select", className].filter(Boolean).join(" ")}
       style={style}
+      onClick={(event) => {
+        // A wrapping label would replay a click on the Montage div as a native select click.
+        if (trigger.current?.contains(event.target as Node)) {
+          event.preventDefault();
+        } else if (event.target === native.current && !event.defaultPrevented) {
+          // Clicking the label text (implicit or htmlFor) activates the same design menu.
+          event.preventDefault();
+          if (!native.current?.matches(":disabled")) {
+            trigger.current?.focus();
+            setOpen(true);
+          }
+        }
+      }}
     >
       <select
         {...props}

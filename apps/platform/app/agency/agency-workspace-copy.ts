@@ -65,8 +65,6 @@ export const agencyCopy = {
     demoShort: "Demo",
     demoNotice:
       "Fictional campaigns and budgets. Browsing does not submit applications, create contracts or move funds.",
-    board: "Board",
-    list: "List",
     searchLabel: "Search campaigns",
     searchPlaceholder: "Search a campaign or brand…",
     reset: "Reset filters",
@@ -201,8 +199,6 @@ export const agencyCopy = {
     demoShort: "예시",
     demoNotice:
       "캠페인·예산·마감일은 가상 예시이며, 실제 신청·계약·결제가 이루어지지 않습니다.",
-    board: "카드",
-    list: "목록",
     searchLabel: "캠페인 검색",
     searchPlaceholder: "캠페인 또는 브랜드 이름 검색…",
     reset: "필터 초기화",
@@ -333,8 +329,6 @@ export const agencyCopy = {
     demo: "示例活动",
     demoShort: "示例",
     demoNotice: "活动、预算及日期均为虚构示例，不会产生真实报名、合同或付款。",
-    board: "卡片",
-    list: "列表",
     searchLabel: "搜索活动",
     searchPlaceholder: "搜索活动或品牌名称…",
     reset: "重置筛选",

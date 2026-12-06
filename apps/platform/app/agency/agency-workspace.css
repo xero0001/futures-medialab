@@ -101,9 +101,6 @@
 .cwa-results-toolbar > div { display: flex; align-items: flex-end; gap: 14px; }
 .cwa-results-toolbar .fmb-select { min-width: 170px; }
 .cwa-results-toolbar .fmb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cwa-view-toggle { display: inline-flex; min-height: 43px; gap: 3px; border: 1px solid #e0e5ee; border-radius: 8px; background: #f0f2f8; padding: 3px; }
-.cwa-view-toggle > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 5px; background: transparent; padding: 6px 10px; color: #8b94a7; font-size: 14px; }
-.cwa-view-toggle > button.is-active { background: #fff; color: #526079; box-shadow: 0 1px 4px rgb(30 41 59 / 6%); }
 .cwa-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
 .cwa-offer { min-width: 0; overflow: hidden; border: 1px solid #e0e5ee; border-radius: 15px; background: #fff; box-shadow: 0 2px 6px rgb(30 41 59 / 2%); }
 .cwa-offer:hover { border-color: #c4ccf3; }
@@ -141,13 +138,6 @@
 .cwa-offer-footer small { margin-left: 3px; color: #949db0; font-size: 14px; font-weight: 400; letter-spacing: 0; }
 .cwa-card-action { display: inline-flex; width: 39px; height: 39px; flex-shrink: 0; align-items: center; justify-content: center; border: 0; border-radius: 9px; background: #eef0ff; color: #6a63d5; }
 .cwa-card-action:hover { background: #4f46e5; color: #fff; }
-.cwa-offers-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.cwa-offers-list .cwa-offer { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
-.cwa-offers-list .cwa-offer-art { height: 100%; min-height: 230px; }
-.cwa-offers-list .cwa-offer-body { position: relative; padding: 21px 24px; }
-.cwa-offers-list .cwa-art-brand { font-size: 29px; }
-.cwa-offers-list .cwa-offer h2 > button { min-height: 0; }
-.cwa-offers-list .cwa-offer-footer { margin-top: 15px; padding-top: 12px; }
 .cwa-empty { display: flex; min-height: 360px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border: 1px solid var(--cwa-line); border-radius: 26px; background: #faf9fe; padding: 48px 30px; text-align: center; }
 .cwa-empty > svg { color: #9aa6c6; }
 .cwa-empty-icon { display: grid; width: 78px; height: 78px; place-items: center; margin-bottom: 3px; border-radius: 22px; background: #f0f2fc; color: #9a9cce; }
@@ -198,7 +188,7 @@
 .cwa-apply-gate > p { margin-top: 12px; color: #a0a8b8; font-size: 14px; }
 
 /* Keep secondary text readable at the minimum 14px size, including sample notices. */
-.cwa-topbar-label, .cwa-sidebar-footer > div > span, .cwa-heading > div > p:first-child, .cwa-heading .cwa-subtitle, .cwa-demo-note, .cwa-workspace input::placeholder, .cwa-workspace .fmb-label, .cwa-date-range > legend, .cwa-date-range input, .cwa-results-toolbar > p, .cwa-view-toggle > button, .cwa-offer-meta, .cwa-offer-platforms, .cwa-offer-footer > div > span, .cwa-offer-footer small, .cwa-empty-eyebrow, .cwa-empty p, .cwa-payment-summary span, .cwa-payment-summary small, .cwa-section-heading p, .cwa-organization dt, .cwa-prototype-note, .cwa-drawer-heading > span, .cwa-drawer-content p, .cwa-brief-details dt, .cwa-brief-details dd, .cwa-brief-payout > span, .cwa-apply-gate > p { color: #647089; }
+.cwa-topbar-label, .cwa-sidebar-footer > div > span, .cwa-heading > div > p:first-child, .cwa-heading .cwa-subtitle, .cwa-demo-note, .cwa-workspace input::placeholder, .cwa-workspace .fmb-label, .cwa-date-range > legend, .cwa-date-range input, .cwa-results-toolbar > p, .cwa-offer-meta, .cwa-offer-platforms, .cwa-offer-footer > div > span, .cwa-offer-footer small, .cwa-empty-eyebrow, .cwa-empty p, .cwa-payment-summary span, .cwa-payment-summary small, .cwa-section-heading p, .cwa-organization dt, .cwa-prototype-note, .cwa-drawer-heading > span, .cwa-drawer-content p, .cwa-brief-details dt, .cwa-brief-details dd, .cwa-brief-payout > span, .cwa-apply-gate > p { color: #647089; }
 .cwa-offer-tags > span, .cwa-payment-note { color: #596881; }
 .cwa-drawer-content .cwa-drawer-notice { color: #6b608d; }
 .cwa-approval-banner p { color: #526b8c; }
@@ -270,8 +260,6 @@
   .cwa-approval-banner { align-items: flex-start; }
   .cwa-approval-banner > a { margin-left: 0; }
   .cwa-preview-badge { display: none; }
-  .cwa-offers-list .cwa-offer { grid-template-columns: 190px minmax(0, 1fr); }
-  .cwa-offers-list .cwa-offer-art { height: 100%; }
 }
 @media (max-width: 1080px) {
   .cwa-topbar-label, .cwa-topbar-divider { display: none; }
@@ -296,7 +284,6 @@
   .cwa-main { min-height: calc(100svh - 68px); margin-left: 0; padding: 26px 22px; }
   .cwa-offers-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cwa-offer-art { height: 205px; }
-  .cwa-offers-list .cwa-offer-art { height: 100%; }
 }
 @media (max-width: 560px) {
   .cwa-topbar { gap: 8px; padding-inline: 12px; }
@@ -323,15 +310,10 @@
   .cwa-results-toolbar > p { margin: 0; }
   .cwa-results-toolbar > div { width: 100%; justify-content: space-between; gap: 9px; }
   .cwa-results-toolbar .fmb-select { min-width: 0; flex: 1; }
-  .cwa-view-toggle > button { padding-inline: 8px; }
   .cwa-offers-board { grid-template-columns: minmax(0, 1fr); }
   .cwa-offer-art { height: 208px; }
   .cwa-art-brand { font-size: 34px; }
   .cwa-offer h2 > button { min-height: 0; }
-  .cwa-offers-list .cwa-offer { grid-template-columns: minmax(0, 1fr); }
-  .cwa-offers-list .cwa-offer-art { height: 110px; min-height: 110px; }
-  .cwa-offers-list .cwa-art-brand { font-size: 25px; }
-  .cwa-offers-list .cwa-offer-body { padding: 17px; }
   .cwa-empty { min-height: 330px; padding: 35px 22px; }
   .cwa-empty h2 { font-size: 21px; }
   .cwa-empty p { font-size: 14px; }
