@@ -540,43 +540,32 @@
   color: #76839b;
   text-align: center;
 }
-.cwa-marketplace .cwa-drawer {
-  border-color: #e2e7ef;
-  border-radius: 14px 0 0 14px;
+/* Campaign details are rendered in the Montage modal portal. */
+.cwa-brief-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: 12px;
 }
-.cwa-marketplace .cwa-drawer-heading {
-  border-bottom-color: var(--market-line);
-  padding-block: 14px;
+.cwa-brief-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
 }
-.cwa-marketplace .cwa-drawer-heading > span {
-  color: #65738b;
+.cwa-brief-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-.cwa-marketplace .cwa-detail-art {
-  border-radius: 9px;
+.cwa-brief-facts dt {
+  color: var(--semantic-foreground-neutral-secondary);
 }
-.cwa-marketplace .cwa-drawer-content h2 {
-  color: #35445f;
-  font-size: 25px;
-}
-.cwa-marketplace .cwa-drawer-content p {
-  color: #6a7890;
-  font-size: 14px;
-}
-.cwa-marketplace .cwa-brief-payout {
-  border-radius: 8px;
-  background: #f3f5fc;
-  padding: 16px;
-}
-.cwa-marketplace .cwa-brief-payout > strong {
-  color: #5b60a5;
-}
-.cwa-marketplace .cwa-brief-details dt,
-.cwa-marketplace .cwa-brief-details dd {
-  color: #65748e;
-  font-size: 14px;
-}
-.cwa-marketplace .cwa-proposal {
-  gap: 18px;
+.cwa-brief-facts dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1400px) {
@@ -663,9 +652,6 @@
   }
   .cwa-application-search {
     padding: 14px 13px;
-  }
-  .cwa-marketplace .cwa-drawer {
-    border-radius: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

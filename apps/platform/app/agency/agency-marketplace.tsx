@@ -2,6 +2,19 @@
 
 import Link from "next/link";
 import { ActionButton } from "@futures-medialab/ui/action-button";
+import {
+  ActionArea,
+  ActionAreaButton,
+  Divider,
+  Modal,
+  ModalContainer,
+  ModalContent,
+  ModalContentItem,
+  ModalDescription,
+  ModalNavigation,
+  ModalNavigationButton,
+  Typography,
+} from "@montage-ui/core";
 import { ApplicationStatusBadge } from "./application-status-badge";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,13 +23,11 @@ import {
   CheckCircle2,
   ChevronDown,
   ClipboardList,
-  FileText,
   FolderOpen,
   Gamepad2,
   RefreshCw,
   Search,
   Users,
-  X,
 } from "lucide-react";
 import {
   CampaignCard,
@@ -189,6 +200,7 @@ export function AgencyMarketplace({
   const [applicationStatus, setApplicationStatus] = useState("");
   const [applicationQuery, setApplicationQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const campaignTrigger = useRef<HTMLButtonElement | null>(null);
   const [composeCampaign, setComposeCampaign] = useState<AgencyCampaign | null>(
     null,
   );
@@ -611,7 +623,10 @@ export function AgencyMarketplace({
                     demo={campaign.isDemo}
                     index={index}
                     columns={columns}
-                    onOpen={() => setSelectedId(campaign.id)}
+                    onOpen={(event) => {
+                      campaignTrigger.current = event.currentTarget;
+                      setSelectedId(campaign.id);
+                    }}
                     status={
                       campaign.application
                         ? applicationLabel(campaign.application.status, locale)
@@ -806,23 +821,29 @@ export function AgencyMarketplace({
             </WorkspaceButton>
           </section>
         ))}
-      <CampaignDrawer
-        campaign={selected}
-        locale={locale}
-        now={now}
-        canManage={canManage}
-        busy={busy || loading}
-        onClose={() => setSelectedId(null)}
-        onMutate={mutate}
-        onCompose={(campaign) => {
-          setSelectedId(null);
-          setComposeCampaign(campaign);
-        }}
-      />
+      {selected && (
+        <CampaignDetailModal
+          campaign={selected}
+          locale={locale}
+          audienceLabel={audience(selected)}
+          now={now}
+          canManage={canManage}
+          busy={busy || loading}
+          onClose={() => setSelectedId(null)}
+          onMutate={mutate}
+          onCompose={() => {
+            setSelectedId(null);
+            setComposeCampaign(selected);
+          }}
+        />
+      )}
       {composeCampaign && (
         <ApplicationComposerModal
           campaign={composeCampaign}
-          onClose={() => setComposeCampaign(null)}
+          onClose={() => {
+            setComposeCampaign(null);
+            requestAnimationFrame(() => campaignTrigger.current?.focus({ preventScroll: true }));
+          }}
         />
       )}
     </div>
@@ -1011,9 +1032,10 @@ function WithdrawAction({
   );
 }
 
-function CampaignDrawer({
+function CampaignDetailModal({
   campaign,
   locale,
+  audienceLabel,
   now,
   canManage,
   busy,
@@ -1021,110 +1043,100 @@ function CampaignDrawer({
   onMutate,
   onCompose,
 }: {
-  campaign: AgencyCampaign | null;
+  campaign: AgencyCampaign;
   locale: Locale;
+  audienceLabel: string;
   now: number;
   canManage: boolean;
   busy: boolean;
   onClose: () => void;
   onMutate: (input: Mutation) => Promise<boolean>;
-  onCompose: (campaign: AgencyCampaign) => void;
+  onCompose: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const copy = agencyCopy[locale];
   const t = (en: string, ko: string, zh: string) =>
     agencyText(locale, en, ko, zh);
-  const id = campaign?.id;
-  useEffect(() => {
-    const dialog = ref.current;
-    if (id && !dialog?.open) dialog?.showModal();
-    else if (!id && dialog?.open) dialog.close();
-  }, [id]);
-  const expired = Boolean(
-    campaign?.applicationDeadline &&
-    new Date(campaign.applicationDeadline).getTime() <= now,
-  );
+  const application = campaign.application;
+  const hasApplication =
+    application &&
+    !["DRAFT", "WITHDRAWN", "REJECTED"].includes(application.status);
+  const closed =
+    campaign.status !== "RECRUITING" ||
+    Boolean(
+      campaign.applicationDeadline &&
+      new Date(campaign.applicationDeadline).getTime() <= now,
+    );
+  const canApply = !hasApplication && !closed && canManage;
+
   return (
-    <dialog
-      ref={ref}
-      className="cwa-drawer"
-      aria-labelledby="agency-offer-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
-        const box = event.currentTarget.getBoundingClientRect();
-        if (
-          event.clientX < box.left ||
-          event.clientX > box.right ||
-          event.clientY < box.top ||
-          event.clientY > box.bottom
-        )
-          onClose();
+    <Modal
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      {campaign && (
-        <>
-          <div className="cwa-drawer-heading">
-            <span>
-              <FileText size={19} aria-hidden="true" />
-              {copy.details}
-            </span>
-            <button
-              type="button"
-              className="cwa-icon-button"
+      <ModalContainer
+        variant="popup"
+        size="xlarge"
+        sx={{ minWidth: 0 }}
+        lang={locale}
+      >
+        <ModalNavigation
+          trailingContent={
+            <ModalNavigationButton
+              variant="close-button"
               aria-label={copy.close}
-              onClick={onClose}
-            >
-              <X size={22} />
-            </button>
-          </div>
-          <div className="cwa-drawer-content">
-            {campaign.artworkUrl && (
-              <div className="cwa-detail-art">
-                <Image
-                  src={campaign.artworkUrl}
-                  alt=""
-                  fill
-                  sizes="(max-width: 620px) 100vw, 600px"
-                />
-              </div>
-            )}
-            <h2 id="agency-offer-title">{campaign.title}</h2>
-            {campaign.isDemo && (
-              <p className="cwa-demo-notice">
-                {t(
-                  "Fictional demo campaign. You can try submitting a proposal, but no real advertiser will receive it and no payment is involved.",
-                  "가상의 데모 캠페인입니다. 제안서 제출을 체험할 수 있지만 실제 광고주에게 전달되거나 결제·정산되지 않습니다.",
-                  "这是虚构的演示活动。您可以体验提交提案，但不会发送给真实广告主，也不涉及付款。",
-                )}
-              </p>
-            )}
-            <p className="cwa-drawer-notice">
-              {t(
-                "Campaign communication is coordinated through the platform. Applying is not a contract or payment.",
-                "캠페인 협의는 플랫폼을 통해 진행합니다. 신청은 계약 체결이나 결제가 아닙니다.",
-                "活动沟通通过平台进行。申请并非合同或付款。",
-              )}
-            </p>
-            <h3>{copy.overview}</h3>
-            <p className="cwa-pre-line">{campaign.summary}</p>
-            <h3>{copy.requirements}</h3>
-            <dl className="cwa-brief-details">
+            />
+          }
+        >
+          {campaign.title}
+        </ModalNavigation>
+        <ModalContent verticalPadding="bottom-only" gap={20}>
+          {campaign.artworkUrl && (
+            <Image
+              className="cwa-brief-art"
+              src={campaign.artworkUrl}
+              alt=""
+              width={504}
+              height={252}
+              sizes="(max-width: 600px) 90vw, 504px"
+            />
+          )}
+          <ModalContentItem gap={8}>
+            <Typography as="h3" variant="headline1" weight="bold">
+              {copy.overview}
+            </Typography>
+            <ModalDescription as="p" className="cwa-pre-line">
+              {campaign.summary}
+            </ModalDescription>
+          </ModalContentItem>
+          <Divider />
+          <ModalContentItem gap={12}>
+            <Typography as="h3" variant="headline1" weight="bold">
+              {copy.requirements}
+            </Typography>
+            <dl className="cwa-brief-facts">
               <div>
-                <dt>{copy.channels}</dt>
+                <Typography as="dt" variant="body2">
+                  {copy.channels}
+                </Typography>
                 <dd>
                   <CampaignPlatforms platforms={campaign.platforms} />
                 </dd>
               </div>
               <div>
-                <dt>{copy.eligibility}</dt>
-                <dd>
-                  {campaign.followerMin ?? 0} – {campaign.followerMax ?? "∞"}
-                </dd>
+                <Typography as="dt" variant="body2">
+                  {copy.eligibility}
+                </Typography>
+                <Typography as="dd" variant="body2" weight="medium">
+                  {audienceLabel}
+                </Typography>
               </div>
               <div>
-                <dt>{copy.due}</dt>
-                <dd>
+                <Typography as="dt" variant="body2">
+                  {copy.due}
+                </Typography>
+                <Typography as="dd" variant="body2" weight="medium">
                   {campaign.applicationDeadline
                     ? new Intl.DateTimeFormat(locale, {
                         dateStyle: "long",
@@ -1133,92 +1145,102 @@ function CampaignDrawer({
                       }).format(new Date(campaign.applicationDeadline)) +
                       " (KST)"
                     : "—"}
-                </dd>
+                </Typography>
               </div>
-            </dl>
-            {campaign.supplierRateCap && (
-              <p>
-                {t(
-                  "Maximum supplier rate per item",
-                  "건별 공급 단가 상한",
-                  "每项供货单价上限",
-                )}{" "}
-                · {amount(campaign.supplierRateCap, campaign.currency, locale)}
-              </p>
-            )}
-            <div className="cwa-apply-gate">
-              {campaign.application &&
-              !["DRAFT", "WITHDRAWN", "REJECTED"].includes(
-                campaign.application.status,
-              ) ? (
-                <>
-                  <p className="cwa-application-status">
-                    {applicationLabel(campaign.application.status, locale)}
-                  </p>
-                  <p className="cwa-pre-line">
-                    {campaign.application.proposal}
-                  </p>
-                  <p>
+              {campaign.supplierRateCap && (
+                <div>
+                  <Typography as="dt" variant="body2">
+                    {t(
+                      "Maximum supplier rate per item",
+                      "건별 공급 단가 상한",
+                      "每项供货单价上限",
+                    )}
+                  </Typography>
+                  <Typography as="dd" variant="body2" weight="medium">
                     {amount(
-                      campaign.application.proposedAmount,
-                      campaign.application.currency,
+                      campaign.supplierRateCap,
+                      campaign.currency,
                       locale,
                     )}
-                  </p>
-                  <WithdrawAction
-                    key={campaign.application.id}
-                    application={campaign.application}
-                    locale={locale}
-                    canManage={canManage}
-                    busy={busy}
-                    onMutate={onMutate}
-                  />
-                </>
-              ) : expired || campaign.status !== "RECRUITING" ? (
-                <p>
-                  {t(
+                  </Typography>
+                </div>
+              )}
+            </dl>
+          </ModalContentItem>
+          <Divider />
+          {hasApplication ? (
+            <ModalContentItem gap={8}>
+              <ApplicationStatusBadge status={application.status}>
+                {applicationLabel(application.status, locale)}
+              </ApplicationStatusBadge>
+              <Typography as="p" variant="body2" className="cwa-pre-line">
+                {application.proposal}
+              </Typography>
+              <Typography as="p" variant="body2" weight="medium">
+                {amount(
+                  application.proposedAmount,
+                  application.currency,
+                  locale,
+                )}
+              </Typography>
+              <WithdrawAction
+                key={application.id}
+                application={application}
+                locale={locale}
+                canManage={canManage}
+                busy={busy}
+                onMutate={onMutate}
+              />
+            </ModalContentItem>
+          ) : canApply ? (
+            <ModalContentItem gap={8}>
+              <Typography as="h3" variant="headline1" weight="bold">
+                {t("Apply by creator", "크리에이터별 신청", "按达人申请")}
+              </Typography>
+              <Typography
+                as="p"
+                variant="body2"
+                color="semantic.foreground.neutral.secondary"
+              >
+                {t(
+                  "Select represented creators and propose deliverables, rates and availability for Futures to review.",
+                  "소속 크리에이터를 선택하고 제작 형식·수량·공급 단가·가능 일정을 제안하세요. 퓨처스가 조건을 검토합니다.",
+                  "选择所属达人并提出制作形式、数量、供货单价与档期，由 Futures 审核条件。",
+                )}
+              </Typography>
+            </ModalContentItem>
+          ) : (
+            <Typography
+              as="p"
+              variant="body2"
+              color="semantic.foreground.neutral.secondary"
+            >
+              {closed
+                ? t(
                     "Applications for this campaign are closed.",
                     "신청이 마감된 캠페인입니다.",
                     "该活动已停止申请。",
-                  )}
-                </p>
-              ) : !canManage ? (
-                <p>
-                  {t(
+                  )
+                : t(
                     "Only an approved organization's owner or administrator can apply.",
                     "승인된 조직의 소유자 또는 관리자만 신청할 수 있습니다.",
                     "仅已批准组织的所有者或管理员可申请。",
                   )}
-                </p>
-              ) : (
-                <div className="cwa-proposal">
-                  <h3>
-                    {t("Apply by creator", "크리에이터별 신청", "按达人申请")}
-                  </h3>
-                  <p>
-                    {t(
-                      "Select represented creators and propose deliverables, rates and availability for Futures to review.",
-                      "소속 크리에이터를 선택하고 제작 형식·수량·공급 단가·가능 일정을 제안하세요. 퓨처스가 조건을 검토합니다.",
-                      "选择所属达人并提出制作形式、数量、供货单价与档期，由 Futures 审核条件。",
-                    )}
-                  </p>
-                  <WorkspaceButton
-                    type="button"
-                    className="cwa-button cwa-button-primary"
-                    onClick={() => onCompose(campaign)}
-                  >
-                    {t(
-                      "Preview creator application",
-                      "크리에이터 신청서 작성",
-                      "预览达人申请",
-                    )}
-                  </WorkspaceButton>
-                </div>
+            </Typography>
+          )}
+        </ModalContent>
+        {canApply && (
+          <ActionArea variant="neutral">
+            <ActionAreaButton variant="main" onClick={onCompose}>
+              {t(
+                "Preview creator application",
+                "크리에이터 신청서 작성",
+                "预览达人申请",
               )}
-            </div>
-          </div>
-        </>
-      )}
-    </dialog>
+            </ActionAreaButton>
+          </ActionArea>
+        )}
+      </ModalContainer>
+    </Modal>
   );
 }

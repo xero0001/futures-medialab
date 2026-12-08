@@ -174,7 +174,7 @@
   color: var(--agency-blue);
 }
 .agency-montage
-  :is(.cwa-demo-notice, .cwa-marketplace .cwa-demo-notice, .cwa-drawer-notice) {
+  :is(.cwa-demo-notice, .cwa-marketplace .cwa-demo-notice) {
   border: 1px solid var(--agency-line);
   border-radius: 12px;
   padding: 16px;
@@ -429,42 +429,6 @@
 .agency-montage :is(.aop-empty > svg, .cwa-empty > svg) {
   color: #aeb0b6;
 }
-.agency-montage .cwa-drawer {
-  border: 0;
-  border-radius: 16px 0 0 16px;
-}
-.agency-montage .cwa-drawer::backdrop {
-  background: rgb(23 23 25 / 40%);
-}
-.agency-montage .cwa-drawer-heading {
-  border-color: var(--agency-line);
-  padding: 20px 24px;
-  color: var(--agency-ink);
-}
-.agency-montage .cwa-drawer-content {
-  padding: 24px;
-}
-.agency-montage .cwa-drawer-content h2 {
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: -0.023em;
-  color: var(--agency-ink);
-}
-.agency-montage .cwa-drawer-content h3 {
-  color: var(--agency-ink);
-  font-size: 18px;
-  line-height: 26px;
-}
-.agency-montage
-  :is(.cwa-drawer-content p, .cwa-brief-details dt, .cwa-brief-details dd) {
-  color: var(--agency-muted);
-}
-.agency-montage .cwa-detail-art {
-  border-radius: 12px;
-}
-.agency-montage .cwa-proposal {
-  gap: 24px;
-}
 .agency-montage .aop-submit-form {
   border-color: var(--agency-line);
   gap: 12px;
@@ -530,12 +494,6 @@
   .agency-montage .aop-balance strong {
     font-size: 24px;
     line-height: 32px;
-  }
-  .agency-montage .cwa-drawer {
-    border-radius: 0;
-  }
-  .agency-montage .cwa-drawer-content {
-    padding: 20px;
   }
   .agency-montage .aop-activity {
     padding-inline: 16px;

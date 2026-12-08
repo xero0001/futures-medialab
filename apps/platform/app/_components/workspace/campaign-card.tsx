@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -266,7 +266,7 @@ function CampaignProgress({
 }
 
 type CardAction =
-  { href: string; onOpen?: never } | { onOpen: () => void; href?: never };
+  { href: string; onOpen?: never } | { onOpen: MouseEventHandler<HTMLButtonElement>; href?: never };
 
 type CardProps = CardAction & {
   title: string;

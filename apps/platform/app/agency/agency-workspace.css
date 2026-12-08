@@ -120,8 +120,6 @@
 .cwa-offer-art.has-artwork .cwa-art-brand { z-index: 1; font-size: 17px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
 .cwa-offer-art.has-artwork .cwa-card-badge { max-width: calc(100% - 108px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cwa-offer-art.has-artwork .cwa-demo-badge { z-index: 1; }
-.cwa-detail-art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 25px; border-radius: 12px; background: #172132; }
-.cwa-detail-art img { object-fit: cover; }
 .cwa-offer-body { padding: 18px 19px; }
 .cwa-offer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #8e97ab; font-size: 14px; }
 .cwa-offer-meta > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
@@ -162,34 +160,10 @@
 .cwa-organization dd { margin: 0; color: #66738e; font-size: 15px; }
 .cwa-review-status { display: flex; align-items: center; gap: 7px; }
 .cwa-prototype-note { margin: 27px 0 0; color: #9da6b6; font-size: 14px; line-height: 1.7; text-align: center; }
-.cwa-drawer { position: fixed; inset: 0 0 0 auto; width: min(620px, 100vw); max-width: 100vw; height: 100svh; max-height: 100svh; overflow-y: auto; margin: 0 0 0 auto; border: 0; border-left: 1px solid #e0e5ee; border-radius: 18px 0 0 18px; background: #fff; padding: 0; color: var(--cwa-ink); box-shadow: -15px 0 70px rgb(23 35 60 / 14%); }
-.cwa-drawer::backdrop { background: rgb(21 29 49 / 40%); }
-.cwa-drawer-heading { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--cwa-line); background: #fff; padding: 13px 23px; }
-.cwa-drawer-heading > span { display: flex; align-items: center; gap: 8px; color: #7e89a2; font-size: 15px; font-weight: 600; }
-.cwa-drawer-art { position: relative; display: flex; min-height: 190px; align-items: center; justify-content: center; overflow: hidden; gap: 15px; padding: 40px; }
-.cwa-drawer-art > svg { position: absolute; right: 35px; transform: rotate(-15deg); opacity: .22; stroke-width: 1.25; }
-.cwa-drawer-art > span:not(.cwa-card-badge) { position: relative; color: #fff; font-size: 38px; font-weight: 800; letter-spacing: -.05em; }
-.cwa-drawer-content { padding: 29px 31px; }
-.cwa-drawer-content h2 { margin: 0 0 15px; color: #465471; font-size: 27px; font-weight: 700; letter-spacing: -.035em; line-height: 1.35; }
-.cwa-drawer-content h3 { margin: 27px 0 10px; color: #63708a; font-size: 16px; font-weight: 650; }
-.cwa-drawer-content p { margin: 0; color: #8793aa; font-size: 14px; line-height: 1.8; }
-.cwa-drawer-content .cwa-drawer-notice { border-radius: 8px; background: #f5f3fd; padding: 12px 14px; color: #9690b4; }
-.cwa-brief-details { margin: 0; border-top: 1px solid #edf0f5; }
-.cwa-brief-details > div { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid #edf0f5; padding: 12px 0; }
-.cwa-brief-details dt, .cwa-brief-details dd { margin: 0; font-size: 14px; }
-.cwa-brief-details dt { color: #98a1b3; }
-.cwa-brief-details dd { color: #717e98; text-align: right; }
-.cwa-brief-payout { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 0 0 11px; border-radius: 9px; background: #f5f6fc; padding: 15px; }
-.cwa-brief-payout > span { color: #929eb6; font-size: 14px; }
-.cwa-brief-payout > strong { color: #7676ae; font-size: 23px; font-weight: 700; letter-spacing: -.035em; }
-.cwa-apply-gate { margin-top: 30px; border-top: 1px solid #edf0f5; padding-top: 24px; }
-.cwa-apply-gate .cwa-button { width: 100%; }
-.cwa-apply-gate > p { margin-top: 12px; color: #a0a8b8; font-size: 14px; }
 
 /* Keep secondary text readable at the minimum 14px size, including sample notices. */
-.cwa-topbar-label, .cwa-sidebar-footer > div > span, .cwa-heading .cwa-subtitle, .cwa-demo-note, .cwa-workspace input::placeholder, .cwa-workspace .fmb-label, .cwa-date-range > legend, .cwa-date-range input, .cwa-results-toolbar > p, .cwa-offer-meta, .cwa-offer-platforms, .cwa-offer-footer > div > span, .cwa-offer-footer small, .cwa-empty-eyebrow, .cwa-empty p, .cwa-payment-summary span, .cwa-payment-summary small, .cwa-section-heading p, .cwa-organization dt, .cwa-prototype-note, .cwa-drawer-heading > span, .cwa-drawer-content p, .cwa-brief-details dt, .cwa-brief-details dd, .cwa-brief-payout > span, .cwa-apply-gate > p { color: #647089; }
+.cwa-topbar-label, .cwa-sidebar-footer > div > span, .cwa-heading .cwa-subtitle, .cwa-demo-note, .cwa-workspace input::placeholder, .cwa-workspace .fmb-label, .cwa-date-range > legend, .cwa-date-range input, .cwa-results-toolbar > p, .cwa-offer-meta, .cwa-offer-platforms, .cwa-offer-footer > div > span, .cwa-offer-footer small, .cwa-empty-eyebrow, .cwa-empty p, .cwa-payment-summary span, .cwa-payment-summary small, .cwa-section-heading p, .cwa-organization dt, .cwa-prototype-note { color: #647089; }
 .cwa-offer-tags > span, .cwa-payment-note { color: #596881; }
-.cwa-drawer-content .cwa-drawer-notice { color: #6b608d; }
 .cwa-approval-banner p { color: #526b8c; }
 .cwa-approval-banner.is-pending p { color: #796647; }
 .cwa-approval-banner.is-pending > a { color: #795a2c; }
@@ -228,12 +202,6 @@
 .cwa-withdraw { margin-top: 20px; border-top: 1px solid #edf0f5; padding-top: 16px; }
 .cwa-withdraw > p { margin-bottom: 12px; font-size: 14px; line-height: 1.7; }
 .cwa-inline-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.cwa-proposal { display: flex; flex-direction: column; gap: 18px; }
-.cwa-proposal > h3 { margin: 0; }
-.cwa-drawer-content .cwa-date-error { color: #96354b; }
-.cwa-drawer-content .cwa-application-status { margin-bottom: 12px; color: #4d48a3; }
-.cwa-brief-details dd { overflow-wrap: anywhere; }
-.cwa-drawer-content h2 { overflow-wrap: anywhere; }
 
 @media (max-width: 1080px) { .cwa-filter-grid.cwa-live-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
@@ -324,12 +292,6 @@
   .cwa-payment-note > button { width: 100%; margin-left: 0; }
   .cwa-organization { padding: 22px; }
   .cwa-organization > dl { grid-template-columns: minmax(0, 1fr); }
-  .cwa-drawer { border-radius: 0; }
-  .cwa-drawer-art { min-height: 170px; padding-inline: 25px; }
-  .cwa-drawer-art > span:not(.cwa-card-badge) { font-size: 32px; }
-  .cwa-drawer-content { padding: 25px 22px; }
-  .cwa-drawer-content h2 { font-size: 25px; }
-  .cwa-brief-details > div { gap: 12px; }
 }
 .cwa-demo-notice {
   display: flex;
