@@ -84,7 +84,7 @@ export default function ReferenceShell({ children }: { children: ReactNode }) {
         pathname.startsWith(`${base}/comment/`)
       );
     }
-    if (href === "/storage/similar-brands")
+    if (href === "/storage/similar-brands" || href === "/storage/search")
       return pathname.startsWith(`${base}${href}`);
     return pathname === `${base}${href}`;
   }

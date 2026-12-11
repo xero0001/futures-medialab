@@ -1691,3 +1691,5 @@
     font-size: 20px;
   }
 }
+
+.detailLink:hover, .detailLink:focus-visible { color: var(--yd-accent); text-decoration: underline; }

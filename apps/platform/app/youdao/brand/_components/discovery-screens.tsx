@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { dsandAssets, dsandPath, videos } from "./dsand-reference";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -402,7 +404,13 @@ function Empty({ text, plain = false }: { text: string; plain?: boolean }) {
   );
 }
 
-function Upgrade({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function Upgrade({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -465,6 +473,19 @@ type Creator = {
   tags: string[];
   color: string;
   letter: string;
+};
+const dsand: Creator = {
+  name: "dsand",
+  country: "대한민국",
+  followers: "10.60M",
+  views: "5.86M",
+  views30: "2.11M",
+  growth: "242%",
+  engagement: "5.18%",
+  ratio: "55.28%",
+  tags: ["서브컬처 90%", "기타 애니메이션 10%"],
+  color: "#ffdf36",
+  letter: "d",
 };
 const creators: Creator[] = [
   {
@@ -568,16 +589,19 @@ function CreatorTable({
   favorites = false,
   related = false,
   onUpgrade,
+  showDetail = false,
   emptyText = "표준 채널 홈페이지 링크를 입력해 주세요",
 }: {
   empty?: boolean;
   favorites?: boolean;
   related?: boolean;
   onUpgrade?: () => void;
+  showDetail?: boolean;
   emptyText?: string;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [stars, setStars] = useState<string[]>([]);
+  const rows = showDetail ? [dsand, ...creators] : creators;
   const heads = [
     "기본 정보",
     "팔로워 수",
@@ -598,10 +622,10 @@ function CreatorTable({
                 <input
                   type="checkbox"
                   aria-label="모든 인플루언서 선택"
-                  checked={!empty && selected.length === creators.length}
+                  checked={!empty && selected.length === rows.length}
                   onChange={(event) =>
                     setSelected(
-                      event.target.checked ? creators.map((c) => c.name) : [],
+                      event.target.checked ? rows.map((c) => c.name) : [],
                     )
                   }
                 />
@@ -616,7 +640,7 @@ function CreatorTable({
           </thead>
           {!empty && (
             <tbody>
-              {creators.map((creator, index) => (
+              {rows.map((creator, index) => (
                 <tr key={creator.name}>
                   <td className={styles.checkboxCell}>
                     <input
@@ -634,9 +658,32 @@ function CreatorTable({
                   </td>
                   <td>
                     <div className={styles.creatorInfo}>
-                      <CreatorAvatar creator={creator} />
+                      {creator === dsand ? (
+                        <Link href={dsandPath} aria-label="dsand 상세 열기">
+                          <Image
+                            src={dsandAssets + "/avatar.jpg"}
+                            width={46}
+                            height={46}
+                            alt=""
+                            style={{ borderRadius: "50%" }}
+                          />
+                        </Link>
+                      ) : (
+                        <CreatorAvatar creator={creator} />
+                      )}
                       <div>
-                        <strong>{creator.name}</strong>
+                        <strong>
+                          {creator === dsand ? (
+                            <Link
+                              href={dsandPath}
+                              className={styles.detailLink}
+                            >
+                              {creator.name}
+                            </Link>
+                          ) : (
+                            creator.name
+                          )}
+                        </strong>
                         <span>
                           <Youtube size={14} className={styles.youtube} />
                           <Globe2 size={12} />
@@ -656,7 +703,9 @@ function CreatorTable({
                       <span>최근 30일 영상</span>
                       <b>{creator.views30}</b>
                     </div>
-                    <em className={styles.growth}>108%</em>
+                    <em className={styles.growth}>
+                      {creator === dsand ? "6%" : "108%"}
+                    </em>
                   </td>
                   <td>
                     <div className={styles.tags}>
@@ -695,11 +744,35 @@ function CreatorTable({
                               } as CSSProperties
                             }
                           >
-                            <Gamepad2 size={19} />
+                            {creator === dsand ? (
+                              <Image
+                                src={
+                                  dsandAssets + "/" + videos[video][0] + ".jpg"
+                                }
+                                alt=""
+                                width={80}
+                                height={44}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                }}
+                              />
+                            ) : (
+                              <Gamepad2 size={19} />
+                            )}
                             <Play size={9} fill="currentColor" />
                           </i>
-                          <b>{["166.75K", "1.12M", "368.41K"][video]}</b>
-                          <small>{["11-02", "10-31", "10-26"][video]}</small>
+                          <b>
+                            {creator === dsand
+                              ? videos[video][4]
+                              : ["166.75K", "1.12M", "368.41K"][video]}
+                          </b>
+                          <small>
+                            {creator === dsand
+                              ? videos[video][2]
+                              : ["11-02", "10-31", "10-26"][video]}
+                          </small>
                         </span>
                       ))}
                     </div>
@@ -740,7 +813,7 @@ function CreatorTable({
         <Empty text={emptyText} plain={favorites} />
       ) : (
         <div className={styles.pagination}>
-          <span>화면 예시 · 총 {creators.length}명</span>
+          <span>화면 예시 · 총 {rows.length}명</span>
           <button type="button" aria-label="이전 페이지" disabled>
             <ChevronLeft size={15} />
           </button>
@@ -955,7 +1028,11 @@ function SearchScreen({
         />
       </div>
       <Trial count="3/3" onUpgrade={onUpgrade} />
-      <CreatorTable empty={similar} onUpgrade={onUpgrade} />
+      <CreatorTable
+        showDetail={!similar && platform === "YouTube"}
+        empty={similar}
+        onUpgrade={onUpgrade}
+      />
     </>
   );
 }
