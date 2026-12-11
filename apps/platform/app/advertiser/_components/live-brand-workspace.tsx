@@ -59,7 +59,8 @@ import { BrandInbox } from "./brand-inbox";
 import { BrandCampaignOverview } from "./brand-campaign-overview";
 import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, RecruitmentProgress, useCampaignClock, type CampaignColumns } from "../../_components/workspace/campaign-card";
 import { CampaignSteps } from "../../_components/workspace/campaign-steps";
-import { BrandCampaignProgress, brandStep, useBrandProgress } from "./brand-campaign-progress";
+import type { BrandProgressStage } from "../../../lib/brand-progress";
+import { BrandCampaignProgress, useBrandProgress } from "./brand-campaign-progress";
 import { BrandDocumentsPanel } from "./brand-documents-panel";
 import styles from "./live-brand-workspace.module.css";
 
@@ -1131,6 +1132,17 @@ function CampaignDetail({
   const t = copyFor(locale);
   const campaign = detail.campaign;
   const summary = useBrandProgress(detail, locale);
+  const stepLabels: Record<BrandProgressStage, string> = {
+    brief: t("요청 작성", "Brief", "填写需求"),
+    intake: t("접수 검토", "Intake", "受理审核"),
+    sourcing: campaign.type === "MANAGED"
+      ? t("크리에이터 섭외", "Creator sourcing", "达人邀约")
+      : t("파트너 모집", "Partner recruitment", "合作方招募"),
+    proposal: t("공식 제안", "Official proposal", "正式提案"),
+    production: t("제작·검수", "Production & review", "制作与审核"),
+    reporting: t("게시·성과", "Publication & results", "发布与成效"),
+    completion: t("완료·청구", "Completion & billing", "完成与账单"),
+  };
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get("tab") ?? "overview";
@@ -1249,16 +1261,8 @@ function CampaignDetail({
       />
       <CampaignSteps
         locale={locale}
-        labels={[
-          t("캠페인 요청", "Campaign request", "活动需求"),
-          campaign.type === "MANAGED"
-            ? t("크리에이터 섭외", "Creator sourcing", "达人邀约")
-            : t("파트너 모집", "Partner recruitment", "合作方招募"),
-          t("제안·승인", "Proposal & approval", "提案与批准"),
-          t("제작·검수", "Production & review", "制作与审核"),
-          t("게시·성과", "Publication & results", "发布与成效"),
-        ]}
-        step={campaign.status === "CANCELED" ? null : brandStep[summary.progress.stage]}
+        labels={Object.values(stepLabels)}
+        step={campaign.status === "CANCELED" ? null : Object.keys(stepLabels).indexOf(summary.progress.stage) + 1}
         complete={summary.progress.state === "complete"}
         note={summary.current.title}
       />

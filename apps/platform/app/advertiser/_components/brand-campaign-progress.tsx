@@ -18,20 +18,9 @@ import {
   getBrandCampaignProgress,
   isPastBrandDeadline,
   type BrandDeadlineKind,
-  type BrandProgressStage,
   type BrandProgressState,
 } from "../../../lib/brand-progress";
 import styles from "./brand-progress.module.css";
-
-export const brandStep: Record<BrandProgressStage, number> = {
-  brief: 1,
-  intake: 1,
-  sourcing: 2,
-  proposal: 3,
-  production: 4,
-  reporting: 5,
-  completion: 5,
-};
 
 function dateLabel(value: string | null, locale: Locale) {
   if (!value || !Number.isFinite(Date.parse(value))) return null;
