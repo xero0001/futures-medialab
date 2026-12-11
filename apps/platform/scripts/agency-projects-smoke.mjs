@@ -381,6 +381,7 @@ function validateProjects(result, viewer) {
         changesRequested: 0,
         published: 1,
         publicReports: 1,
+        metricsPending: 1,
       },
       "OWN_REPORTING_COUNTS_REQUIRED",
     );

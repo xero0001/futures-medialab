@@ -104,8 +104,11 @@ function assignedCampaignSelect(organizationId: string) {
           select: {
             campaignId: true,
             status: true,
-            _count: {
-              select: { submissions: { where: { releasedAt: { not: null } } } },
+            submissions: {
+              where: { releasedAt: { not: null } },
+              orderBy: { version: "desc" },
+              take: 1,
+              select: { releasedMetrics: true },
             },
           },
         },
@@ -242,8 +245,18 @@ function projectDto(
       published: currentReports.filter((item) => item.status === "PUBLISHED")
         .length,
       publicReports: currentReports.filter(
-        (item) => item._count.submissions > 0,
+        (item) => item.submissions.length > 0,
       ).length,
+      metricsPending: currentReports.filter((item) => {
+        const latest = item.submissions[0];
+        if (!latest) return false;
+        const metrics = latest.releasedMetrics;
+        return (
+          !metrics ||
+          (typeof metrics === "object" &&
+            Object.values(metrics).every((value) => value === null))
+        );
+      }).length,
     },
     settlement: {
       issued: payouts.filter((payout) => payout.status === "ISSUED").length,

@@ -7,6 +7,7 @@ import { IconArrowLeft, IconClock } from "@montage-ui/icon";
 import type { Locale } from "../_components/landing-copy";
 import type { AgencyAssignedCampaign, AgencyProjectsResponse, AgencyProjectStage } from "../../lib/agency-projects-types";
 import { productionText } from "../_components/workspace/production-shared";
+import { CampaignSteps } from "../_components/workspace/campaign-steps";
 import { StatusBadge } from "../_components/workspace/status-badge";
 import { AgencyProductionWorkspace } from "./agency-production-workspace";
 import { AgencyReportingWorkspace } from "./agency-reporting-workspace";
@@ -58,6 +59,21 @@ export function AgencyProjectWorkspace({ locale, onExplore, onApplications }: { 
   const available = !selected || (stage !== "overview" && selected.availableStages.includes(stage));
   return <section className={styles.workspace}>
     {selected ? <div className={styles.selected}><div className={styles.selectedTop}>{back}{presentation && <div className={styles.badges}><StatusBadge tone={presentation.tone}>{presentation.label}</StatusBadge>{selected.isDemo && <StatusBadge tone="neutral">{t("시연", "Demo", "演示")}</StatusBadge>}</div>}</div><AgencyProjectIdentity project={selected} locale={locale} heading="h2" /><Typography as="p" variant="body2" className={styles.muted}>{t("선택한 캠페인에서 우리 조직에 배정된 업무만 표시합니다.", "Showing only your organization's assigned work for this campaign.", "仅显示此活动中分配给本组织的任务。")}</Typography></div> : stage !== "overview" ? <div className={styles.context}>{back}<Typography variant="body2" className={styles.muted}>{t("전체 담당 캠페인의 업무를 보고 있습니다.", "Showing tasks across all assigned campaigns.", "正在查看全部负责活动的任务。")}</Typography></div> : null}
+    {selected && presentation && (
+      <CampaignSteps
+        locale={locale}
+        labels={[
+          t("캠페인 배정", "Assignment", "活动分配"),
+          t("콘텐츠 제작", "Content production", "内容制作"),
+          t("검수·승인", "Review & approval", "审核与批准"),
+          t("게시·성과", "Publication & results", "发布与成效"),
+          t("정산", "Payout", "结算"),
+        ]}
+        step={presentation.step}
+        complete={presentation.step === 5 && selected.settlement.issued === 0 && selected.settlement.paid > 0}
+        note={presentation.next}
+      />
+    )}
     <Tab value={stage} onValueChange={value => navigate(value as Stage)} disableScrollMoveOnChange>
       <TabList aria-label={t("캠페인 업무", "Campaign tasks", "活动任务")} size="medium">
         <TabListItem value="overview">{t("담당 캠페인", "Assigned campaigns", "负责的活动")}</TabListItem>

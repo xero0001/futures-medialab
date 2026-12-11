@@ -58,7 +58,8 @@ import { useBrandActivity } from "./brand-activity-provider";
 import { BrandInbox } from "./brand-inbox";
 import { BrandCampaignOverview } from "./brand-campaign-overview";
 import { CampaignCard, CampaignColumnPicker, CampaignDeadline, CampaignGrid, ContentApprovalProgress, RecruitmentProgress, useCampaignClock, type CampaignColumns } from "../../_components/workspace/campaign-card";
-import { BrandCampaignProgress } from "./brand-campaign-progress";
+import { CampaignSteps } from "../../_components/workspace/campaign-steps";
+import { BrandCampaignProgress, brandStep, useBrandProgress } from "./brand-campaign-progress";
 import { BrandDocumentsPanel } from "./brand-documents-panel";
 import styles from "./live-brand-workspace.module.css";
 
@@ -1129,6 +1130,7 @@ function CampaignDetail({
 }) {
   const t = copyFor(locale);
   const campaign = detail.campaign;
+  const summary = useBrandProgress(detail, locale);
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get("tab") ?? "overview";
@@ -1245,6 +1247,21 @@ function CampaignDetail({
           </div>
         }
       />
+      <CampaignSteps
+        locale={locale}
+        labels={[
+          t("캠페인 요청", "Campaign request", "活动需求"),
+          campaign.type === "MANAGED"
+            ? t("크리에이터 섭외", "Creator sourcing", "达人邀约")
+            : t("파트너 모집", "Partner recruitment", "合作方招募"),
+          t("제안·승인", "Proposal & approval", "提案与批准"),
+          t("제작·검수", "Production & review", "制作与审核"),
+          t("게시·성과", "Publication & results", "发布与成效"),
+        ]}
+        step={campaign.status === "CANCELED" ? null : brandStep[summary.progress.stage]}
+        complete={summary.progress.state === "complete"}
+        note={summary.current.title}
+      />
       {tab !== "overview" && campaign.status === "DRAFT" && (
         <SectionMessage
           variant="info"
@@ -1282,6 +1299,7 @@ function CampaignDetail({
           {tab === "overview" ? (
             <>
               <BrandCampaignProgress
+                summary={summary}
                 detail={detail}
                 locale={locale}
                 canManage={canManage}

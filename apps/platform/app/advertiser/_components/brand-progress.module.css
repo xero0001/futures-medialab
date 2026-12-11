@@ -7,11 +7,8 @@
 .progressPanel {
   min-width: 0;
 }
-.progressPanel .panelHeader {
-  padding: 0 0 20px;
-}
 .progressPanel
-  :is(.stageList, .progressFacts, .waitingRequests, .privacyNote, .expiryHelp) {
+  :is(.progressFacts, .waitingRequests, .privacyNote, .expiryHelp) {
   padding-inline: 0;
 }
 .progressPanel .nextAction {
@@ -226,92 +223,6 @@
 .permissionNote > svg {
   flex: none;
   margin-top: 2px;
-}
-.phaseBadge {
-  display: inline-block;
-  padding: 4px 8px;
-  background: var(--brand-blue-soft, #f0f6ff);
-  color: var(--brand-blue, #0066ff);
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 600;
-  border-radius: 6px;
-}
-.closedBadge {
-  color: #73767d;
-  background: #f1f1f3;
-}
-.stageList {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 0;
-  padding: 0 24px 24px;
-  list-style: none;
-}
-.stageList li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 6px 0;
-  text-align: center;
-  color: #96999f;
-}
-.stageList li:before {
-  content: "";
-  position: absolute;
-  height: 2px;
-  top: 20px;
-  left: 0;
-  width: 100%;
-  background: #eceef1;
-}
-.stageList li:first-child:before {
-  left: 50%;
-  width: 50%;
-}
-.stageList li:last-child:before {
-  width: 50%;
-}
-.stageList li > span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border: 1px solid #e4e6eb;
-  background: #fff;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 600;
-}
-.stageList li > strong {
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.stageList .priorStage {
-  color: var(--brand-muted, #46474c);
-}
-.stageList .priorStage > span {
-  background: #f4f7fc;
-  border-color: #d7e3f7;
-  color: #7593bb;
-}
-.stageList .currentStage {
-  color: var(--brand-blue, #0066ff);
-}
-.stageList .currentStage > span {
-  background: var(--brand-blue, #0066ff);
-  border-color: var(--brand-blue, #0066ff);
-  color: white;
-  box-shadow: 0 0 0 4px var(--brand-blue-soft, #f0f6ff);
-}
-.stageList .currentStage > strong {
-  font-weight: 700;
 }
 .nextAction {
   display: flex;
@@ -553,9 +464,6 @@
     margin-left: 56px;
     flex: 1;
   }
-  .stageList li > strong {
-    font-size: 11px;
-  }
 }
 @media (max-width: 700px) {
   .panelHeader {
@@ -611,19 +519,6 @@
     overflow-wrap: anywhere;
   }
 
-  .stageList {
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    padding: 0 20px 24px;
-    scrollbar-width: thin;
-  }
-  .stageList li {
-    flex: 0 0 86px;
-  }
-  .stageList li > strong {
-    font-size: 11px;
-  }
   .nextAction {
     margin: 0 20px;
     padding: 20px;

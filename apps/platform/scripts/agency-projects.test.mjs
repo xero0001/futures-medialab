@@ -85,7 +85,7 @@ function production(patch = {}) {
     reportingItem: {
       campaignId: "campaign-own",
       status: "ADMIN_REVIEW",
-      _count: { submissions: 1 },
+      submissions: [{ releasedMetrics: { views: null } }],
     },
     ...patch,
   };
@@ -425,6 +425,7 @@ test("counts only own current work; historical tasks and pending public reports 
     changesRequested: 0,
     published: 0,
     publicReports: 1,
+    metricsPending: 1,
   });
   assert.deepEqual(row.settlement, { issued: 1, paid: 0 });
   assert.deepEqual(row.availableStages, [
@@ -432,6 +433,19 @@ test("counts only own current work; historical tasks and pending public reports 
     "reporting",
     "settlement",
   ]);
+});
+
+test("released zero counts as measured, and no release is distinct from pending metrics", async () => {
+  for (const [submissions, publicReports] of [[[], 0], [[{ releasedMetrics: { views: 0 } }], 1]]) {
+    const item = production();
+    item.reportingItem.submissions = submissions;
+    const f = fixture({ rows: [campaign("campaign-own", {
+      proposals: [proposal()], productionItems: [item],
+    })] });
+    const { reporting } = (await (await f.run()).json()).projects[0];
+    assert.equal(reporting.publicReports, publicReports);
+    assert.equal(reporting.metricsPending, 0);
+  }
 });
 
 test("final production assignment supersedes the initial supplier for proposal access and counts", async () => {

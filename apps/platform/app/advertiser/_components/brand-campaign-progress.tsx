@@ -23,15 +23,16 @@ import {
 } from "../../../lib/brand-progress";
 import styles from "./brand-progress.module.css";
 
-const stages: BrandProgressStage[] = [
-  "brief",
-  "intake",
-  "sourcing",
-  "proposal",
-  "production",
-  "reporting",
-  "completion",
-];
+export const brandStep: Record<BrandProgressStage, number> = {
+  brief: 1,
+  intake: 1,
+  sourcing: 2,
+  proposal: 3,
+  production: 4,
+  reporting: 5,
+  completion: 5,
+};
+
 function dateLabel(value: string | null, locale: Locale) {
   if (!value || !Number.isFinite(Date.parse(value))) return null;
   return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : locale, {
@@ -43,15 +44,7 @@ function dateLabel(value: string | null, locale: Locale) {
   }).format(new Date(value));
 }
 
-export function BrandCampaignProgress({
-  detail,
-  locale,
-  canManage,
-}: {
-  detail: BrandCampaignDetail;
-  locale: Locale;
-  canManage: boolean;
-}) {
+export function useBrandProgress(detail: BrandCampaignDetail, locale: Locale) {
   const t = (ko: string, en: string, zh: string) => ({ ko, en, zh })[locale];
   const campaign = detail.campaign;
   const [now, setNow] = useState(() => Date.now());
@@ -60,48 +53,8 @@ export function BrandCampaignProgress({
     return () => window.clearInterval(timer);
   }, []);
   const progress = getBrandCampaignProgress(detail, now);
-  const canceled = campaign.status === "CANCELED";
-  const draft = campaign.status === "DRAFT";
-  const overdue =
-    !canceled && !draft && isPastBrandDeadline(progress.dueAt, now);
-  const href = (path: string) =>
-    `${path}${path.includes("?") ? "&" : "?"}lang=${locale}`;
-  const basePath = `/advertiser/campaign/${encodeURIComponent(campaign.id)}`;
-  const requestHref = `/advertiser/requests?compose=1&campaign=${encodeURIComponent(campaign.id)}`;
-  const labels: Record<BrandProgressStage, string> = {
-    brief: t("요청 작성", "Brief", "填写需求"),
-    intake: t("접수 검토", "Intake", "受理审核"),
-    sourcing:
-      campaign.type === "MANAGED"
-        ? t("크리에이터 섭외", "Sourcing", "达人邀约")
-        : t("파트너 모집", "Recruitment", "合作方招募"),
-    proposal: t("공식 제안", "Proposal", "正式提案"),
-    production: t("제작·검수", "Production", "制作与审核"),
-    reporting: t("게시·성과", "Results", "发布与成效"),
-    completion: t("완료·청구", "Completion", "完成与账单"),
-  };
-  const deadlineLabels: Record<BrandDeadlineKind, string> = {
-    "proposal-validity": t(
-      "제안 유효기한",
-      "Proposal valid until",
-      "提案有效期",
-    ),
-    content: t("마감", "Deadline", "截止日期"),
-    reply: t("요청 처리 목표일", "Request target date", "请求目标日期"),
-    payment: t("납부 기한", "Payment due", "付款期限"),
-    proposal: t("제안 예정", "Proposal due", "预计提案"),
-    recruitment: t("모집 마감", "Recruitment closes", "招募截止"),
-  };
-  const ownerLabels = {
-    brand: t("브랜드 확인 필요", "Your review is needed", "需要品牌确认"),
-    futures: t("Futures 처리 중", "Futures is handling this", "Futures 处理中"),
-    production: t(
-      "제작진 처리 중",
-      "Production team is handling this",
-      "制作团队处理中",
-    ),
-    none: t("진행 종료", "Workflow closed", "流程已结束"),
-  };
+  const { published, allMetricsPending } = campaign.reportingSummary;
+  const collecting = published > 0 && allMetricsPending === published;
   const content: Record<
     BrandProgressState["state"],
     { title: string; description: string; action: string }
@@ -296,13 +249,24 @@ export function BrandCampaignProgress({
       action: t("제작·검수 보기", "Open Production & review", "查看制作与审核"),
     },
     "reporting-review": {
-      title: t(
-        "게시 결과와 성과를 확인할 수 있습니다",
-        "Published results are available",
-        "可查看发布结果与成效",
-      ),
-      description:
-        campaign.reportingSummary.pending > 0
+      title: collecting
+        ? t(
+            "게시 완료 · 성과 집계 중",
+            "Published · metrics pending",
+            "已发布 · 成效统计中",
+          )
+        : t(
+            "게시 결과와 성과를 확인할 수 있습니다",
+            "Published results are available",
+            "可查看发布结果与成效",
+          ),
+      description: collecting
+        ? t(
+            "성과 탭에서 게시 링크를 확인하세요. 집계된 수치는 공개 후 확인할 수 있습니다.",
+            "View the publication link in Results. Metrics will appear once shared.",
+            "可在成效页签查看发布链接，统计数据将在公开后显示。",
+          )
+        : campaign.reportingSummary.pending > 0
           ? t(
               "공개된 성과와 추가 업데이트가 함께 진행 중입니다. 보고서별 집계 시점과 공개 버전을 확인해 주세요.",
               "Published reports are available while updates continue. Check each report’s measurement date and released version.",
@@ -362,8 +326,53 @@ export function BrandCampaignProgress({
       action: t("요청 내용 문의", "Ask about your request", "咨询请求内容"),
     },
   };
-  const current = content[progress.state];
-  const currentIndex = stages.indexOf(progress.stage);
+  return { progress, now, current: content[progress.state] };
+}
+
+export function BrandCampaignProgress({
+  detail,
+  locale,
+  canManage,
+  summary,
+}: {
+  detail: BrandCampaignDetail;
+  locale: Locale;
+  canManage: boolean;
+  summary: ReturnType<typeof useBrandProgress>;
+}) {
+  const t = (ko: string, en: string, zh: string) => ({ ko, en, zh })[locale];
+  const campaign = detail.campaign;
+  const { progress, now, current } = summary;
+  const canceled = campaign.status === "CANCELED";
+  const draft = campaign.status === "DRAFT";
+  const overdue =
+    !canceled && !draft && isPastBrandDeadline(progress.dueAt, now);
+  const href = (path: string) =>
+    `${path}${path.includes("?") ? "&" : "?"}lang=${locale}`;
+  const basePath = `/advertiser/campaign/${encodeURIComponent(campaign.id)}`;
+  const requestHref = `/advertiser/requests?compose=1&campaign=${encodeURIComponent(campaign.id)}`;
+  const deadlineLabels: Record<BrandDeadlineKind, string> = {
+    "proposal-validity": t(
+      "제안 유효기한",
+      "Proposal valid until",
+      "提案有效期",
+    ),
+    content: t("마감", "Deadline", "截止日期"),
+    reply: t("요청 처리 목표일", "Request target date", "请求目标日期"),
+    payment: t("납부 기한", "Payment due", "付款期限"),
+    proposal: t("제안 예정", "Proposal due", "预计提案"),
+    recruitment: t("모집 마감", "Recruitment closes", "招募截止"),
+  };
+  const ownerLabels = {
+    brand: t("브랜드 확인 필요", "Your review is needed", "需要品牌确认"),
+    futures: t("Futures 처리 중", "Futures is handling this", "Futures 处理中"),
+    production: t(
+      "제작진 처리 중",
+      "Production team is handling this",
+      "制作团队处理中",
+    ),
+    none: t("진행 종료", "Workflow closed", "流程已结束"),
+  };
   const waitingRequests = detail.requests.filter(
     (request) => request.status === "WAITING_BRAND",
   );
@@ -420,60 +429,8 @@ export function BrandCampaignProgress({
   return (
     <section
       className={styles.progressPanel}
-      aria-labelledby="campaign-progress-title"
+      aria-label={t("캠페인 안내", "Campaign details", "活动说明")}
     >
-      <div className={styles.panelHeader}>
-        <div>
-          <div className={styles.headingLine}>
-            <Typography
-              as="h2"
-              variant="heading1"
-              weight="bold"
-              id="campaign-progress-title"
-            >
-              {t("캠페인 진행 상황", "Campaign progress", "活动进度")}
-            </Typography>
-            <span
-              className={`${styles.phaseBadge} ${canceled ? styles.closedBadge : ""}`}
-            >
-              {canceled
-                ? t("취소", "Canceled", "已取消")
-                : labels[progress.stage]}
-            </span>
-          </div>
-          <Typography as="p" variant="body2" className={styles.muted}>
-            {t(
-              "현재 진행 단계와 다음 확인할 내용을 안내합니다.",
-              "Follow the current stage and your next step.",
-              "查看当前阶段及下一步需要确认的内容。",
-            )}
-          </Typography>
-        </div>
-      </div>
-      <ol
-        className={styles.stageList}
-        tabIndex={0}
-        aria-label={t("캠페인 진행 순서", "Campaign workflow", "活动流程")}
-      >
-        {stages.map((stage, index) => (
-          <li
-            key={stage}
-            className={
-              !canceled && stage === progress.stage
-                ? styles.currentStage
-                : !canceled && index < currentIndex
-                  ? styles.priorStage
-                  : ""
-            }
-            aria-current={
-              !canceled && stage === progress.stage ? "step" : undefined
-            }
-          >
-            <span>{index + 1}</span>
-            <strong>{labels[stage]}</strong>
-          </li>
-        ))}
-      </ol>
       <div
         className={`${styles.nextAction} ${overdue ? styles.nextActionLate : ""}`}
       >

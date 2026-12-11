@@ -43,6 +43,8 @@ export type AgencyAssignedCampaign = {
     published: number;
     /** Retains the last public report while a newer update is being reviewed. */
     publicReports: number;
+    /** Latest public report has no measured figures yet. */
+    metricsPending: number;
   };
   /** Unissued payout drafts never affect these counts or available stages. */
   settlement: { issued: number; paid: number };
