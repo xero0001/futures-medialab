@@ -52,13 +52,11 @@
 }
 
 .brand :global(.fm-wordmark) {
-  gap: 6px;
+  gap: 8px;
 }
 
-.brand :global(.fm-wordmark svg),
-.brand :global(.fm-wordmark svg path) {
+.brand :global(.fm-wordmark svg) {
   color: var(--auth-blue);
-  fill: var(--auth-blue);
 }
 
 .brand :global(.fm-wordmark > span) {

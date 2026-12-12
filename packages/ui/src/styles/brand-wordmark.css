@@ -6,15 +6,23 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Futures Nippo";
+  src: url("../fonts/Nippo-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 .fm-brand-wordmark {
   display: inline-block;
   flex-shrink: 0;
   font-family: "Futures Nippo", Arial, sans-serif;
   font-size: 20px;
-  font-weight: 400;
+  font-weight: 700;
   font-style: normal;
   font-synthesis: none;
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
   line-height: 1.04;
   text-align: left;
   text-transform: none;

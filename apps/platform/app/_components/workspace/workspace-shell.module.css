@@ -69,13 +69,10 @@
   align-items: center;
 }
 .brand :global(.fm-wordmark) {
-  gap: 6px;
+  gap: 8px;
 }
 .brand :global(.fm-wordmark svg) {
   color: var(--fm-blue);
-}
-.brand :global(.fm-wordmark svg path) {
-  fill: var(--fm-blue);
 }
 .brand :global(.fm-wordmark > span) {
   font-size: 18px;

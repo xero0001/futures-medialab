@@ -1,7 +1,7 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
   color: #172039;
   line-height: 1;
