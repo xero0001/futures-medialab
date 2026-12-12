@@ -18,10 +18,10 @@ const ko = {
   },
   hero: {
     eyebrow: "GLOBAL GAMES. KOREAN AUDIENCES.",
-    lines: ["좋은 게임이,", "한국의 팬을 만나는 곳."],
-    body: "게임의 매력을 한국 시장의 언어와 콘텐츠로 연결합니다. 캠페인 기획부터 현지화, 파트너 운영까지 함께합니다.",
-    primary: "브랜드·대행사로 시작",
-    secondary: "공급 파트너 입주 신청",
+    lines: ["한국 크리에이터와", "게임을 알리세요"],
+    body: "우리 게임을 누가, 어떻게 소개하면 좋을까요?\n여러 파트너의 콘텐츠 제안을 비교해 보세요.",
+    primary: "캠페인 시작하기",
+    secondary: "파트너 입주 신청",
     approval: "조직 심사 승인 후 플랫폼을 이용할 수 있습니다.",
   },
   quick: [
@@ -223,10 +223,10 @@ const en: HomeCopy = {
   },
   hero: {
     eyebrow: "GLOBAL GAMES. KOREAN AUDIENCES.",
-    lines: ["Great games.", "Meet your next fans."],
-    body: "Bring your game's world closer to Korean audiences. From campaign planning and localization to finding and coordinating the right partners.",
-    primary: "Start as a brand or agency",
-    secondary: "Apply as a creator partner",
+    lines: ["Promote your game", "with Korean creators"],
+    body: "How would creators introduce your game?\nCompare proposals from our partners.",
+    primary: "Start campaign",
+    secondary: "Partner sign-up",
     approval: "Platform access is available after organization approval.",
   },
   quick: [
@@ -431,10 +431,10 @@ const zh: HomeCopy = {
   },
   hero: {
     eyebrow: "GLOBAL GAMES. KOREAN AUDIENCES.",
-    lines: ["让好游戏，", "遇见韩国的玩家。"],
-    body: "用韩国市场的语言与内容传递游戏魅力。从营销策划、内容本地化到合作方协调，我们全程同行。",
-    primary: "品牌与广告代理机构入驻",
-    secondary: "创作者合作机构入驻申请",
+    lines: ["携手韩国创作者", "推广您的游戏"],
+    body: "谁来介绍您的游戏，怎么介绍？\n对比不同合作伙伴的内容方案，找到合适的创意。",
+    primary: "发起营销活动",
+    secondary: "申请成为合作伙伴",
     approval: "机构审核通过后即可使用平台。",
   },
   quick: [

@@ -28,9 +28,10 @@ import { homeCopy } from "./copy";
 import styles from "./public-home.module.css";
 
 const stepIcons = [IconDocumentText, IconPersons, IconCheck];
-const quickArtwork = [
-  "/landing/quick-icons/game-globe-glass-only.webp",
-  "/landing/quick-icons/creator-megaphone-glass-only.webp",
+const heroPosters = [
+  { src: "/campaign-art/games/wuthering-waves.webp", width: 460, height: 215 },
+  { src: "/campaign-art/games/star-rail.webp", width: 960, height: 540 },
+  { src: "/campaign-art/games/naraka.webp", width: 460, height: 215 },
 ];
 const partnerArtwork = [
   "/partner-art/brand-partners.webp",
@@ -163,7 +164,7 @@ export function PublicHome({ initialLocale }: { initialLocale: Locale }) {
         <main id="main-content" tabIndex={-1}>
           <section className={styles.heroSurface} aria-labelledby="home-title">
             <div className={`${styles.container} ${styles.hero}`}>
-              <div className={styles.heroCopy}>
+              <div>
                 <Typography
                   as="h1"
                   variant="display1"
@@ -173,7 +174,7 @@ export function PublicHome({ initialLocale }: { initialLocale: Locale }) {
                 >
                   {t.hero.lines[0]}
                   <br />
-                  <span>{t.hero.lines[1]}</span>
+                  {t.hero.lines[1]}
                 </Typography>
                 <p className={styles.heroBody}>{t.hero.body}</p>
                 <div className={styles.actions}>
@@ -187,7 +188,8 @@ export function PublicHome({ initialLocale }: { initialLocale: Locale }) {
                     variant="outlined"
                     color="assistive"
                     sx={(theme) => ({
-                      backgroundColor: theme.semantic.background.neutral.primary,
+                      backgroundColor:
+                        theme.semantic.background.neutral.primary,
                     })}
                   >
                     {t.hero.secondary}
@@ -195,44 +197,21 @@ export function PublicHome({ initialLocale }: { initialLocale: Locale }) {
                 </div>
               </div>
               <div className={styles.heroArt} aria-hidden="true">
-                <Image
-                  src="/landing/creator-world-mint.webp"
-                  alt=""
-                  width={1536}
-                  height={1024}
-                  sizes="(max-width: 760px) 100vw, 650px"
-                  priority
-                />
+                {heroPosters.map(({ src, width, height }) => (
+                  <div key={src} className={styles.poster}>
+                    <Image
+                      src={src}
+                      width={width}
+                      height={height}
+                      alt=""
+                      loading="eager"
+                      unoptimized
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </section>
-          <div className={`${styles.container} ${styles.quickLinks}`}>
-            {t.quick.map((item, index) => (
-              <a
-                href={destinations[index]}
-                className={styles.quickLink}
-                key={index}
-              >
-                <span className={styles.quickIcon} aria-hidden="true">
-                  <Image
-                    src={quickArtwork[index]!}
-                    alt=""
-                    width={64}
-                    height={64}
-                    sizes="(max-width: 600px) 52px, (max-width: 900px) 48px, 64px"
-                  />
-                </span>
-                <span>
-                  <strong>{item.title}</strong>
-                  <span>{item.body}</span>
-                </span>
-                <IconArrowRight
-                  className={styles.quickArrow}
-                  aria-hidden="true"
-                />
-              </a>
-            ))}
-          </div>
           <CampaignIdeas t={t} loginHref={`/login?lang=${locale}`} />
           <section id="how-it-works" aria-labelledby="workflow-title">
             <div className={`${styles.container} ${styles.section}`}>
