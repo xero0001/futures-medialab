@@ -7,7 +7,6 @@ import { IconClock } from "@montage-ui/icon";
 import type { BrandReportingItem } from "@futures-medialab/database/reporting-types";
 import { splitDeliverable } from "../../../lib/campaign-copy";
 import { reportMetricsPending } from "../../../lib/reporting-display";
-import type { CampaignArtwork } from "../../../lib/campaign-artwork";
 import type { Locale } from "../../_components/landing-copy";
 import {
   CampaignContentHeading,
@@ -30,7 +29,6 @@ export function BrandReportingPanel({
 }: {
   items: BrandReportingItem[];
   locale: Locale;
-  artwork: CampaignArtwork;
   requestHref: string;
 }) {
   const t = productionText(locale);
@@ -61,13 +59,6 @@ export function BrandReportingPanel({
   );
   return (
     <div className={styles.workspace}>
-      <div className={styles.heading}>
-        <div>
-          <Typography as="h2" variant="title3" weight="bold">
-            {t("게시·성과", "Publication & performance", "发布与成效")}
-          </Typography>
-        </div>
-      </div>
       {items.length > 1 && <ReportingTotals items={items} locale={locale} />}
       {!item ? (
         <div className={styles.empty}>

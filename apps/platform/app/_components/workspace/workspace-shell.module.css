@@ -1,4 +1,5 @@
 .workspace.workspace {
+  --workspace-topbar-height: 76px;
   --cw-bg: #fff;
   --cw-ink: var(--semantic-foreground-neutral-primary, #171719);
   --cw-muted: var(--semantic-foreground-neutral-secondary, #46474c);
@@ -49,7 +50,7 @@
   top: 12px;
 }
 .topbar {
-  height: 76px;
+  height: var(--workspace-topbar-height);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -173,8 +174,8 @@
   }
 }
 @media (max-width: 900px) {
-  .topbar {
-    height: 68px;
+  .workspace.workspace {
+    --workspace-topbar-height: 68px;
   }
   .brand {
     width: auto;
@@ -230,8 +231,8 @@
   }
 }
 @media (max-width: 600px) {
-  .topbar {
-    height: 64px;
+  .workspace.workspace {
+    --workspace-topbar-height: 64px;
   }
   .brand {
     padding: 0;

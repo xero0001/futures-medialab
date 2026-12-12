@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Typography } from "@montage-ui/core";
 import {
-  ArrowRight,
   CalendarDays,
   CircleAlert,
   Clock3,
@@ -140,9 +139,9 @@ export function useBrandProgress(detail: BrandCampaignDetail, locale: Locale) {
         "正式提案已送达",
       ),
       description: t(
-        "Futures가 선정한 크리에이터와 제작 조건·제안가를 확인해 주세요. 승인 또는 수정 요청은 제안 탭에서 진행합니다.",
-        "Review the selected creators, deliverables and price. Approvals and change requests are handled in the proposal tab.",
-        "请查看已选定达人、制作条件及报价，并在提案页签中批准或请求修改。",
+        "Futures가 선정한 크리에이터와 제작 조건·제안가를 확인해 주세요. 제안서에서 승인하거나 수정을 요청할 수 있습니다.",
+        "Review the selected creators, deliverables and price. Approve or request changes in the proposal.",
+        "请查看已选定达人、制作条件及报价，并在提案中批准或请求修改。",
       ),
       action: t("공식 제안 확인", "View proposal", "查看正式提案"),
     },
@@ -318,16 +317,93 @@ export function useBrandProgress(detail: BrandCampaignDetail, locale: Locale) {
   return { progress, now, current: content[progress.state] };
 }
 
-export function BrandCampaignProgress({
+export function BrandCampaignFacts({
   detail,
   locale,
-  canManage,
-  summary,
 }: {
   detail: BrandCampaignDetail;
   locale: Locale;
-  canManage: boolean;
+}) {
+  const t = (ko: string, en: string, zh: string) => ({ ko, en, zh })[locale];
+  const campaign = detail.campaign;
+  const canceled = campaign.status === "CANCELED";
+  const draft = campaign.status === "DRAFT";
+  const linkedIntake = campaign.requestId
+    ? detail.requests.find((request) => request.id === campaign.requestId)
+    : null;
+  const assignee =
+    campaign.intakeAssigneeName || linkedIntake?.assigneeName || null;
+  const facts = [
+    {
+      label: t("접수일", "Submitted", "提交日期"),
+      value:
+        dateLabel(campaign.submittedAt, locale) ??
+        (draft
+          ? t("아직 접수 전", "Not submitted", "尚未提交")
+          : t(
+              "접수일 미등록",
+              "Submission date not recorded",
+              "未登记提交日期",
+            )),
+    },
+    {
+      label: t("Futures 담당자", "Futures contact", "Futures 负责人"),
+      value:
+        assignee ??
+        (draft
+          ? t("접수 후 배정", "Assigned after submission", "提交后分配")
+          : canceled || campaign.status === "COMPLETED"
+            ? t("담당자 정보 없음", "No contact assigned", "无负责人信息")
+            : t("담당자 배정 대기", "Awaiting assignment", "等待分配负责人")),
+    },
+    campaign.type === "MANAGED" && campaign.latestProposal
+      ? {
+          label: t("제안 발행일", "Proposal issued", "提案发出日期"),
+          value: dateLabel(campaign.latestProposal.publishedAt, locale) ?? "—",
+        }
+      : {
+          label:
+            campaign.type === "MANAGED"
+              ? t("제안 예정", "Proposal due", "预计提案")
+              : t("모집 마감", "Recruitment closes", "招募截止"),
+          value:
+            dateLabel(
+              campaign.type === "MANAGED"
+                ? campaign.proposalDueAt
+                : campaign.applicationDeadline,
+              locale,
+            ) ?? t("일정 미지정", "Not scheduled", "未指定日程"),
+        },
+    {
+      label: t("마감", "Deadline", "截止日期"),
+      value:
+        dateLabel(campaign.contentDeadline, locale) ??
+        t("일정 미지정", "Not scheduled", "未指定日程"),
+    },
+  ];
+
+  return (
+    <dl className={styles.progressFacts}>
+      {facts.map((fact) => (
+        <div key={fact.label}>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function BrandCampaignProgress({
+  detail,
+  locale,
+  summary,
+  design,
+}: {
+  detail: BrandCampaignDetail;
+  locale: Locale;
   summary: ReturnType<typeof useBrandProgress>;
+  design: string;
 }) {
   const t = (ko: string, en: string, zh: string) => ({ ko, en, zh })[locale];
   const campaign = detail.campaign;
@@ -365,113 +441,76 @@ export function BrandCampaignProgress({
   const waitingRequests = detail.requests.filter(
     (request) => request.status === "WAITING_BRAND",
   );
-  const linkedIntake = campaign.requestId
-    ? detail.requests.find((request) => request.id === campaign.requestId)
-    : null;
-  const assignee =
-    campaign.intakeAssigneeName || linkedIntake?.assigneeName || null;
+  if (
+    progress.owner === "none" &&
+    !campaign.reviewNote &&
+    (canceled || !waitingRequests.length)
+  )
+    return null;
   const currentHref = progress.href === basePath ? requestHref : progress.href;
-  const facts = [
-    {
-      label: t("접수일", "Submitted", "提交日期"),
-      value:
-        dateLabel(campaign.submittedAt, locale) ??
-        (draft
-          ? t("아직 접수 전", "Not submitted", "尚未提交")
-          : t(
-              "접수일 미등록",
-              "Submission date not recorded",
-              "未登记提交日期",
-            )),
-    },
-    {
-      label: t("Futures 담당자", "Futures contact", "Futures 负责人"),
-      value:
-        assignee ??
-        (draft
-          ? t("접수 후 배정", "Assigned after submission", "提交后分配")
-          : canceled || campaign.status === "COMPLETED"
-            ? t("담당자 정보 없음", "No contact assigned", "无负责人信息")
-            : t("담당자 배정 대기", "Awaiting assignment", "等待分配负责人")),
-    },
-    {
-      label:
-        campaign.type === "MANAGED"
-          ? t("제안 예정", "Proposal due", "预计提案")
-          : t("모집 마감", "Recruitment closes", "招募截止"),
-      value:
-        dateLabel(
-          campaign.type === "MANAGED"
-            ? campaign.proposalDueAt
-            : campaign.applicationDeadline,
-          locale,
-        ) ?? t("일정 미지정", "Not scheduled", "未指定日程"),
-    },
-    {
-      label: t("마감", "Deadline", "截止日期"),
-      value:
-        dateLabel(campaign.contentDeadline, locale) ??
-        t("일정 미지정", "Not scheduled", "未指定日程"),
-    },
-  ];
-
+  const inPage = currentHref.startsWith(basePath + "?");
   return (
     <section
       className={styles.progressPanel}
       aria-label={t("캠페인 안내", "Campaign details", "活动说明")}
     >
-      <div
-        className={`${styles.nextAction} ${overdue ? styles.nextActionLate : ""}`}
-      >
-        <div className={styles.nextActionCopy}>
-          <span className={styles.ownerLabel}>
-            <UserRound size={15} />
-            {ownerLabels[progress.owner]}
-          </span>
-          <Typography as="h3" variant="heading2" weight="bold">
-            {current.title}
-          </Typography>
-          <Typography as="p" variant="body2">
-            {current.description}
-          </Typography>
-          {progress.dueAt && (
-            <div className={styles.currentDeadline}>
-              <CalendarDays size={15} />
-              <span>
-                {progress.deadlineKind
-                  ? deadlineLabels[progress.deadlineKind]
-                  : t("처리 목표일", "Target date", "目标日期")}
-              </span>
-              <time dateTime={progress.dueAt}>
-                {dateLabel(progress.dueAt, locale)}
-              </time>
-              {overdue && (
-                <strong className={styles.overdue}>
-                  {progress.owner === "brand"
-                    ? t("기한 지남", "Overdue", "已逾期")
-                    : t(
-                        "일정 확인 필요",
-                        "Schedule update needed",
-                        "需确认日程",
-                      )}
-                </strong>
-              )}
-            </div>
+      {progress.owner !== "none" && (
+        <div
+          className={`${styles.nextAction} ${overdue ? styles.nextActionLate : ""}`}
+        >
+          <div className={styles.nextActionCopy}>
+            <span className={styles.ownerLabel}>
+              <UserRound size={15} />
+              {ownerLabels[progress.owner]}
+            </span>
+            <Typography as="h3" variant="heading2" weight="bold">
+              {current.title}
+            </Typography>
+            <Typography as="p" variant="body2">
+              {current.description}
+            </Typography>
+            {progress.dueAt && (
+              <div className={styles.currentDeadline}>
+                <CalendarDays size={15} />
+                <span>
+                  {progress.deadlineKind
+                    ? deadlineLabels[progress.deadlineKind]
+                    : t("처리 목표일", "Target date", "目标日期")}
+                </span>
+                <time dateTime={progress.dueAt}>
+                  {dateLabel(progress.dueAt, locale)}
+                </time>
+                {overdue && (
+                  <strong className={styles.overdue}>
+                    {progress.owner === "brand"
+                      ? t("기한 지남", "Overdue", "已逾期")
+                      : t(
+                          "일정 확인 필요",
+                          "Schedule update needed",
+                          "需确认日程",
+                        )}
+                  </strong>
+                )}
+              </div>
+            )}
+          </div>
+          {!draft && (
+            <Button
+              as={Link}
+              href={
+                href(currentHref) +
+                (inPage && design !== "cover" ? `&design=${design}` : "")
+              }
+              scroll={!inPage}
+              variant={progress.owner === "brand" ? undefined : "outlined"}
+              color={progress.owner === "brand" ? undefined : "assistive"}
+              size="medium"
+            >
+              {current.action}
+            </Button>
           )}
         </div>
-        {!(draft && !canManage) && (
-          <Button
-            as={Link}
-            href={href(currentHref)}
-            variant={progress.owner === "brand" ? undefined : "outlined"}
-            color={progress.owner === "brand" ? undefined : "assistive"}
-            size="medium"
-            trailingContent={<ArrowRight size={16} />}
-          >
-            {current.action}
-          </Button>
-        )}
-      </div>
+      )}
       {progress.state === "proposal-expired" && (
         <p className={styles.expiryHelp}>
           <CircleAlert size={16} />
@@ -485,14 +524,6 @@ export function BrandCampaignProgress({
           </Link>
         </p>
       )}
-      <dl className={styles.progressFacts}>
-        {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
       {campaign.reviewNote && (
         <div className={styles.reviewNote}>
           <CircleAlert size={17} />
@@ -523,7 +554,6 @@ export function BrandCampaignProgress({
                   )}
                 >
                   <span>{request.title}</span>
-                  <ArrowRight size={16} />
                 </Link>
                 {request.dueAt && (
                   <time
@@ -544,7 +574,7 @@ export function BrandCampaignProgress({
           </ul>
         </div>
       )}
-      {!campaign.latestProposal && !canceled && (
+      {!campaign.latestProposal && progress.owner !== "none" && (
         <p className={styles.privacyNote}>
           <ShieldCheck size={15} />
           {t(

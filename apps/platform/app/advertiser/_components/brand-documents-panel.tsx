@@ -1,8 +1,10 @@
 "use client";
 
+import { ActionButton } from "@futures-medialab/ui/action-button";
 import { FormSelect } from "@futures-medialab/ui/form-select";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Button,
@@ -39,7 +41,10 @@ import { ReportSnapshotView } from "../../_components/workspace/reporting-shared
 import { campaignMoney } from "../../../lib/settlement-display";
 import { proposalChangeNote } from "../../../lib/campaign-copy";
 import { DeliverableCopy } from "../../_components/workspace/deliverable-copy";
-import { BrandInvoiceSummary, SettlementBadge } from "../../_components/workspace/settlement-shared";
+import {
+  BrandInvoiceSummary,
+  SettlementBadge,
+} from "../../_components/workspace/settlement-shared";
 import { BrandInvoiceLines } from "./brand-invoice-lines";
 import { BrandProposalStatusBadge } from "./brand-proposal-status-badge";
 import styles from "./brand-documents-panel.module.css";
@@ -352,6 +357,11 @@ function DocumentDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const original = sourceHref(document.sourceHref, locale);
+  const pathname = usePathname();
+  const design = useSearchParams().get("design");
+  const samePage = original?.startsWith(pathname + "?");
+  const keepDesign =
+    samePage && (design === "document" || design === "results");
   const file = document.file;
   const fileHref = file ? safeFileUrl(file.url) : null;
   const download = Boolean(fileHref?.startsWith("/api/"));
@@ -553,10 +563,10 @@ function DocumentDialog({
         {original && (
           <Button
             as={Link}
-            href={original}
+            href={keepDesign ? `${original}&design=${design}` : original}
+            scroll={!samePage}
             size="medium"
             onClick={onClose}
-            trailingContent={<ChevronRight size={17} />}
           >
             {
               {
@@ -1076,20 +1086,37 @@ export function BrandDocumentsPanel({
                         <DocumentStatus document={document} locale={locale} />
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className={styles.viewButton}
-                          aria-label={t(
-                            `${document.title} 상세 보기`,
-                            `View ${document.title}`,
-                            `查看 ${document.title}`,
-                          )}
-                          onClick={(event) =>
-                            open(document, event.currentTarget)
-                          }
-                        >
-                          <ChevronRight size={20} />
-                        </button>
+                        {campaignId ? (
+                          <ActionButton
+                            intent="text"
+                            size="small"
+                            aria-label={t(
+                              `${document.title} 상세 보기`,
+                              `View ${document.title}`,
+                              `查看 ${document.title}`,
+                            )}
+                            onClick={(event) =>
+                              open(document, event.currentTarget)
+                            }
+                          >
+                            {t("보기", "View", "查看")}
+                          </ActionButton>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.viewButton}
+                            aria-label={t(
+                              `${document.title} 상세 보기`,
+                              `View ${document.title}`,
+                              `查看 ${document.title}`,
+                            )}
+                            onClick={(event) =>
+                              open(document, event.currentTarget)
+                            }
+                          >
+                            <ChevronRight size={20} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

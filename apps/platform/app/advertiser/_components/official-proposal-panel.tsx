@@ -126,7 +126,7 @@ export function OfficialProposalPanel({ proposals, locale, canManage, requestHre
 
   return <div className={styles.panel}>
     <div className={styles.heading}>
-      <div><Typography as="h2" variant="title3" weight="bold">{t("공식 제안", "Official proposal", "正式方案")}</Typography><Typography variant="body2" className={styles.muted}>{t("제작물과 견적, 진행 조건을 확인해 주세요.", "Review the deliverables, quote, and campaign terms.", "请确认交付内容、报价和执行条件。")}</Typography></div>
+      <div><Typography variant="body2" className={styles.muted}>{t("제작물과 견적, 진행 조건을 확인해 주세요.", "Review the deliverables, quote, and campaign terms.", "请确认交付内容、报价和执行条件。")}</Typography></div>
       {versions.length > 1 && <div className={styles.version}><Select aria-label={t("제안 버전", "Proposal version", "方案版本")} value={proposal.id} onChange={chooseVersion} width="100%" size="medium">{versions.map(version => <Option key={version.id} value={version.id}>{`v${version.version} · ${version.isLatest ? t("최신 제안", "Latest", "最新") : proposalStatusLabel(version.status, locale)}`}</Option>)}</Select></div>}
     </div>
 

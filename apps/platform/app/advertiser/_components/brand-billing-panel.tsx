@@ -4,7 +4,6 @@ import { FormSelect } from "@futures-medialab/ui/form-select";
 
 import { BrandInvoiceLines } from "./brand-invoice-lines";
 import { useState } from "react";
-import { Typography } from "@montage-ui/core";
 import type { BrandInvoice } from "@futures-medialab/database/settlement-types";
 import type { Locale } from "../../_components/landing-copy";
 import { productionText } from "../../_components/workspace/production-shared";
@@ -20,7 +19,6 @@ export function BrandBillingPanel({
   locale: Locale;
   scope: "campaign" | "organization";
 }) {
-  const t = productionText(locale);
   const inCampaign = scope === "campaign";
   const singleInvoice = invoices.length === 1 ? invoices[0] : undefined;
   const renderInvoice = (invoice: BrandInvoice) => (
@@ -28,11 +26,6 @@ export function BrandBillingPanel({
   );
   return (
     <section className={styles.workspace}>
-      {inCampaign && (
-        <Typography as="h2" variant="title3" weight="bold">
-          {t("청구 내역", "Invoices", "账单")}
-        </Typography>
-      )}
       {singleInvoice ? (
         renderInvoice(singleInvoice)
       ) : (

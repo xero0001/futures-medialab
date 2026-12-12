@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   ActionArea,
@@ -53,9 +53,8 @@ export function BrandProductionPanel({
   artwork: CampaignArtwork;
   onRefresh: () => void;
 }) {
-  const t = productionText(locale),
-    router = useRouter(),
-    params = useSearchParams();
+  const t = productionText(locale);
+  const params = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(
     params.get("item"),
   );
@@ -117,16 +116,19 @@ export function BrandProductionPanel({
     (value) => value.status === "APPROVED",
   ).length;
 
+  // Keep the underlying page and scroll position intact when switching items in the dialog.
+  function rememberItem(id: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("item", id);
+    window.history.replaceState(null, "", url);
+  }
   function chooseItem(id: string) {
     setSelectedId(id);
     setVersionId(null);
     setComparing(false);
     setError("");
     setAction(null);
-    router.replace(
-      `/advertiser/campaign/${encodeURIComponent(item.campaignId)}?lang=${locale}&tab=production&item=${encodeURIComponent(id)}`,
-      { scroll: false },
-    );
+    rememberItem(id);
   }
   function openAction(next: "approve" | "requestChanges") {
     setAction(next);
@@ -135,10 +137,7 @@ export function BrandProductionPanel({
     setError("");
     setConflict(false);
     attempt.current = null;
-    router.replace(
-      `/advertiser/campaign/${encodeURIComponent(item.campaignId)}?lang=${locale}&tab=production&item=${encodeURIComponent(item.id)}`,
-      { scroll: false },
-    );
+    rememberItem(item.id);
   }
   async function submit() {
     if (
@@ -204,11 +203,8 @@ export function BrandProductionPanel({
   }
   return (
     <div className={styles.workspace}>
-      <div className={styles.heading}>
-        <div>
-          <Typography as="h2" variant="title3" weight="bold">
-            {t("제작·검수", "Production & review", "制作与审核")}
-          </Typography>
+      {(canRespond || items.length > 1) && (
+        <div className={styles.heading}>
           {canRespond && (
             <Typography
               variant="body2"
@@ -221,17 +217,17 @@ export function BrandProductionPanel({
               )}
             </Typography>
           )}
+          {items.length > 1 && (
+            <Typography variant="label1">
+              {t(
+                `${approvedCount} / ${items.length}개 승인`,
+                `${approvedCount} / ${items.length} approved`,
+                `${approvedCount} / ${items.length} 项已批准`,
+              )}
+            </Typography>
+          )}
         </div>
-        {items.length > 1 && (
-          <Typography variant="label1">
-            {t(
-              `${approvedCount} / ${items.length}개 승인`,
-              `${approvedCount} / ${items.length} approved`,
-              `${approvedCount} / ${items.length} 项已批准`,
-            )}
-          </Typography>
-        )}
-      </div>
+      )}
       <div className={items.length > 1 ? styles.layout : undefined}>
         <CampaignItemPicker
           items={items}

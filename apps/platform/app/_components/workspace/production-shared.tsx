@@ -100,9 +100,11 @@ export function ContentLink({ url, locale }: { url: string; locale: Locale }) {
 export function ProductionArtwork({
   artwork,
   locale,
+  loading,
 }: {
   artwork?: Partial<CampaignArtwork>;
   locale: Locale;
+  loading?: "eager" | "lazy";
 }) {
   if (!artwork?.coverImageUrl) return null;
   const t = productionText(locale);
@@ -110,6 +112,7 @@ export function ProductionArtwork({
     <figure className={styles.artwork}>
       <Image
         src={artwork.coverImageUrl}
+        loading={loading}
         alt={
           artwork.gameName ??
           t("게임 참고 이미지", "Game reference artwork", "游戏参考图")
@@ -159,7 +162,7 @@ export function VersionContent({
       {source ? (
         <VideoPreview source={source} title={version.title} />
       ) : (
-        <ProductionArtwork artwork={artwork} locale={locale} />
+        <ProductionArtwork artwork={artwork} locale={locale} loading="eager" />
       )}
       <ContentLink url={version.url} locale={locale} />
       <Typography as="p" variant="body2" className={styles.note}>
