@@ -64,15 +64,19 @@
   backdrop-filter: blur(12px);
 }
 .headerInner {
-  min-height: 80px;
+  height: 75px;
+  min-height: 75px;
   display: flex;
   align-items: center;
   gap: 36px;
 }
+.brand :global(.fm-wordmark) {
+  gap: 8px;
+}
 .brand :global(.fm-wordmark) > svg {
   color: var(--home-blue);
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
 }
 .brand :global(.fm-wordmark) > span {
   color: var(--home-ink);
@@ -705,7 +709,18 @@
     display: none !important;
   }
   .headerInner {
-    min-height: 72px;
+    height: 67px;
+    min-height: 67px;
+  }
+  .brand :global(.fm-wordmark) {
+    gap: 6px;
+  }
+  .brand :global(.fm-wordmark) > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .brand :global(.fm-wordmark) > span {
+    font-size: 16px;
   }
   .headerActions {
     margin-left: auto;
@@ -797,11 +812,15 @@
     width: calc(100% - 40px);
   }
   .headerInner {
-    min-height: 66px;
+    height: 63px;
+    min-height: 63px;
+  }
+  .brand :global(.fm-wordmark) {
+    gap: 6px;
   }
   .brand :global(.fm-wordmark) > svg {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
   .brand :global(.fm-wordmark) > span {
     font-size: 16px;

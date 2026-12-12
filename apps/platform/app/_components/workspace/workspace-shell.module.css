@@ -58,12 +58,13 @@
   background: var(--semantic-surface-neutral-primary);
 }
 .topNavigation {
-  --top-navigation-min-height: 76px;
+  --top-navigation-min-height: 75px;
   --top-navigation-padding-x: 28px;
-  --top-navigation-padding-y: 18px;
+  --top-navigation-padding-y: 18.5px;
 }
 .brand {
   width: 172px;
+  height: 38px;
   flex: none;
   display: flex;
   align-items: center;
@@ -72,12 +73,15 @@
   gap: 8px;
 }
 .brand :global(.fm-wordmark svg) {
+  width: 38px;
+  height: 38px;
   color: var(--fm-blue);
 }
 .brand :global(.fm-wordmark > span) {
   font-size: 18px;
 }
 .topActions {
+  height: 38px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -176,22 +180,27 @@
   }
   .brand {
     width: auto;
+    height: 34px;
     padding: 0;
     gap: 12px;
+  }
+  .brand :global(.fm-wordmark) {
+    gap: 6px;
   }
   .brand :global(.fm-wordmark > span) {
     font-size: 16px;
   }
   .brand :global(.fm-wordmark svg) {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
   .topNavigation {
-    --top-navigation-min-height: 68px;
+    --top-navigation-min-height: 67px;
     --top-navigation-padding-x: 20px;
-    --top-navigation-padding-y: 14px;
+    --top-navigation-padding-y: 16.5px;
   }
   .topActions {
+    height: 34px;
     gap: 12px;
   }
   .brand .mobileMenu {
@@ -232,29 +241,31 @@
     --workspace-topbar-height: 64px;
   }
   .brand {
+    height: 32px;
     padding: 0;
     gap: 8px;
   }
   .topNavigation {
-    --top-navigation-min-height: 64px;
-    --top-navigation-padding-x: 14px;
-    --top-navigation-padding-y: 12px;
+    --top-navigation-min-height: 63px;
+    --top-navigation-padding-x: 20px;
+    --top-navigation-padding-y: 15.5px;
   }
   .topActions {
+    height: 32px;
     gap: 8px;
   }
   .topDivider {
     display: none;
   }
   .brand :global(.fm-wordmark) {
-    gap: 4px;
+    gap: 6px;
   }
   .brand :global(.fm-wordmark > span) {
     font-size: 16px;
   }
   .brand :global(.fm-wordmark svg) {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
   .sidebar {
     top: 64px;

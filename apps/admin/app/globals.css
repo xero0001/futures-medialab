@@ -210,9 +210,9 @@ a {
   border-bottom: 1px solid var(--admin-line);
 }
 .admin-top-navigation {
-  --top-navigation-min-height: 76px;
+  --top-navigation-min-height: 75px;
   --top-navigation-padding-x: 28px;
-  --top-navigation-padding-y: 16px;
+  --top-navigation-padding-y: 18.5px;
 }
 .admin-header-leading,
 .admin-header-actions,
@@ -220,6 +220,10 @@ a {
   display: flex;
   align-items: center;
   gap: 24px;
+}
+.admin-header-leading,
+.admin-header-actions {
+  height: 38px;
 }
 .admin-header-leading > .admin-brand {
   width: 176px;
@@ -894,19 +898,24 @@ dd {
     height: 68px;
   }
   .admin-top-navigation {
-    --top-navigation-min-height: 68px;
+    --top-navigation-min-height: 67px;
     --top-navigation-padding-x: 20px;
-    --top-navigation-padding-y: 12px;
+    --top-navigation-padding-y: 16.5px;
+  }
+  .admin-header-leading,
+  .admin-header-actions {
+    height: 34px;
   }
   .admin-header-leading {
     gap: 12px;
   }
   .admin-header-leading > .admin-brand {
     width: auto;
+    gap: 6px;
   }
   .admin-topbar .admin-brand > svg {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
   .admin-topbar .admin-brand > span {
     font-size: 16px;
