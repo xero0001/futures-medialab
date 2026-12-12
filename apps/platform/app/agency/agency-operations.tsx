@@ -31,6 +31,7 @@ import {
   WorkspaceButton,
   WorkspaceInput,
 } from "../_components/workspace/workspace-controls";
+import { Facts } from "../_components/workspace/campaign-detail";
 import { agencyText } from "./agency-workspace-copy";
 import "./agency-operations.css";
 
@@ -203,7 +204,7 @@ export function AgencyOperations({
     <div className="aop">
       <div className="aop-toolbar">
         <p className="aop-muted">
-          {section === "notifications"
+          {campaignId ? t("Accepted applications", "선정된 신청", "获选申请") : section === "notifications"
             ? t(
                 "Recent activity from your workspace",
                 "우리 조직의 최근 활동",
@@ -300,9 +301,22 @@ function OperationSection({
     return <Organization data={data} locale={locale} />;
   if (section === "notifications")
     return <Activity data={data} locale={locale} />;
+  if (campaignId) {
+    const records = data.projects.filter(project => project.campaignId === campaignId);
+    return records.length ? records.map(project => (
+      <ProjectDetails
+        key={project.id}
+        project={project}
+        locale={locale}
+        canSubmit={data.capabilities.contentSubmission}
+        onRefresh={onRefresh}
+        inCampaign
+      />
+    )) : <Empty title={agencyText(locale, "No matching records", "일치하는 신청 내역이 없습니다.", "暂无匹配的申请记录")} />;
+  }
   return (
     <Projects
-      data={campaignId ? { ...data, projects: data.projects.filter(project => project.campaignId === campaignId) } : data}
+      data={data}
       locale={locale}
       creatorView={section === "creator-projects"}
       onExplore={onExplore}
@@ -781,22 +795,28 @@ function Projects({
 }
 
 function ProjectDetails({
+  inCampaign,
   project,
   locale,
   canSubmit,
   onRefresh,
 }: {
+  inCampaign?: boolean;
   project: AgencyProject;
   locale: Locale;
   canSubmit: boolean;
   onRefresh: () => void;
 }) {
   const t = useText(locale);
-  return (
-    <details className="aop-details">
-      <summary>{t("View", "보기", "查看")}</summary>
-      <div className="aop-detail-body">
+  const body = (
+      <div className={inCampaign ? "aop-detail-body aop-campaign-record" : "aop-detail-body"}>
         <h3>{project.campaignTitle}</h3>
+        {inCampaign && <Facts entries={[
+          [t("Applied", "신청일", "申请日期"), displayDate(project.createdAt, locale)],
+          [t("Proposed amount", "제안 금액", "提案金额"), money(project.proposedAmount, project.currency, locale)],
+          [t("Platforms", "플랫폼", "平台"), project.platforms.map(value => platformNames[value] ?? value).join(", ") || "—"],
+          [t("Content deadline", "콘텐츠 마감", "内容截止日"), displayDate(project.contentDeadline, locale)],
+        ]} />}
         <p>
           {t("Selected creators", "선정 크리에이터", "获选达人")}:{" "}
           {project.creators.length
@@ -863,6 +883,12 @@ function ProjectDetails({
           />
         ) : null}
       </div>
+  );
+  if (inCampaign) return body;
+  return (
+    <details className="aop-details">
+      <summary>{t("View", "보기", "查看")}</summary>
+      {body}
     </details>
   );
 }

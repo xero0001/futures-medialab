@@ -625,3 +625,36 @@ test("overview is bounded with honest hasMore and the route exports GET only", a
     /export (?:const|function|async function) (?:POST|PUT|PATCH|DELETE)/,
   );
 });
+
+test("campaign detail totals are limited to the agency's current released results", async () => {
+  const measured = (metrics, patch = {}) => production({
+    reportingItem: {
+      campaignId: "campaign-own",
+      status: "ADMIN_REVIEW",
+      submissions: [{ releasedMetrics: metrics }, { releasedMetrics: { views: 7000 } }],
+    },
+    ...patch,
+  });
+  const old = production().proposalItem;
+  old.proposal.id = "old";
+  const f = fixture({ rows: [campaign("campaign-own", {
+    proposals: [proposal()],
+    productionItems: [
+      measured({ views: 12, clicks: 0, likes: null, source: "private-note" }),
+      measured({ views: 8, likes: 2, comments: "invalid" }),
+      measured({ views: 300 }, { supplierOrganizationId: "different-agency" }),
+      measured({ views: 400 }, { proposalItem: old }),
+      measured({ views: 500 }, { status: "BRAND_REVIEW" }),
+      production({ reportingItem: { campaignId: "campaign-own", submissions: [], status: "ADMIN_REVIEW" } }),
+    ],
+  })] });
+  const list = (await (await f.run()).json()).projects[0];
+  assert.equal("publishedTotals" in list, false);
+  const detail = (await (await f.run("?campaignId=campaign-own")).json()).projects[0];
+  assert.deepEqual(detail.publishedTotals, {
+    views: { known: 2, value: "20" },
+    likes: { known: 1, value: "2" },
+    comments: { known: 0, value: null },
+    clicks: { known: 1, value: "0" },
+  });
+});

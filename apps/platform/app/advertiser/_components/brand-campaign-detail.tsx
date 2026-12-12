@@ -1,39 +1,34 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Button } from "@montage-ui/core";
+import { MessageSquarePlus } from "lucide-react";
 import {
-  Button,
-  Modal,
-  ModalContainer,
-  ModalContent,
-  ModalNavigation,
-  ModalNavigationButton,
-  ModalTrigger,
-  Typography,
-} from "@montage-ui/core";
-import { ArrowLeft, Gamepad2, MessageSquarePlus } from "lucide-react";
-import { ActionButton } from "@futures-medialab/ui/action-button";
+  CampaignHeader,
+  CampaignHighlights,
+  Facts,
+  Section,
+  campaignDesign,
+  dateLabel,
+} from "../../_components/workspace/campaign-detail";
 import type { Locale } from "../../_components/landing-copy";
 import { platformOptions } from "../../_components/workspace/campaign-card";
 import { CampaignSteps } from "../../_components/workspace/campaign-steps";
 import { ProductionBadge, productionText } from "../../_components/workspace/production-shared";
-import { metricLabel } from "../../_components/workspace/reporting-shared";
 import { SettlementBadge } from "../../_components/workspace/settlement-shared";
 import type { BrandProgressStage } from "../../../lib/brand-progress";
 import { requestDraftPath } from "../../../lib/brand-request-draft";
-import type { BrandCampaign, BrandCampaignDetail } from "../../../lib/brand-workspace-types";
+import type { BrandCampaignDetail } from "../../../lib/brand-workspace-types";
 import { splitDeliverable } from "../../../lib/campaign-copy";
-import { reportingTotalKeys, summarizePublishedReports } from "../../../lib/reporting-display";
+import { summarizePublishedReports } from "../../../lib/reporting-display";
 import { campaignMoney } from "../../../lib/settlement-display";
 import { BrandBillingPanel } from "./brand-billing-panel";
 import {
   CampaignNavigation,
   campaignSectionLabels,
-  type CampaignSection,
-} from "./brand-campaign-navigation";
+} from "../../_components/workspace/campaign-navigation";
 import { BrandCampaignFacts, BrandCampaignProgress, useBrandProgress } from "./brand-campaign-progress";
 import { BrandDocumentsPanel } from "./brand-documents-panel";
 import { BrandProductionPanel } from "./brand-production-panel";
@@ -41,9 +36,7 @@ import { BrandProposalStatusBadge } from "./brand-proposal-status-badge";
 import { BrandReportingPanel } from "./brand-reporting-panel";
 import { OfficialProposalPanel } from "./official-proposal-panel";
 import { ProposalChannelAvatar } from "./proposal-channel-avatar";
-import styles from "./brand-campaign-detail.module.css";
-
-type Design = "cover" | "document" | "results";
+import styles from "../../_components/workspace/campaign-detail.module.css";
 
 type DetailProps = {
   detail: BrandCampaignDetail;
@@ -53,194 +46,6 @@ type DetailProps = {
   status: ReactNode;
   onRefresh: () => void;
 };
-
-function dateLabel(value: string | null, locale: Locale) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "—";
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value));
-}
-
-function CampaignHeader({
-  campaign,
-  locale,
-  canManage,
-  status,
-  requestHref,
-  design,
-}: Omit<DetailProps, "detail" | "onRefresh"> & { campaign: BrandCampaign; design: Design }) {
-  const t = productionText(locale);
-  const [coverFailed, setCoverFailed] = useState(false);
-  const [iconFailed, setIconFailed] = useState(false);
-  const cover = !coverFailed && campaign.coverImageUrl;
-  const icon = !iconFailed && campaign.gameIconUrl !== "/games/placeholder.svg" && campaign.gameIconUrl;
-  const game = campaign.gameName || campaign.brief?.gameName;
-  const title = campaign.isDemo ? campaign.title.replace(/^\[(Demo|시연)\]\s*/i, "") : campaign.title;
-
-  return (
-    <header className={styles.header}>
-      <div className={styles.toolbar}>
-        <Link className={styles.back} href={`/advertiser/campaign?lang=${locale}`}>
-          <ArrowLeft size={17} aria-hidden />
-          {t("캠페인 목록", "All campaigns", "活动列表")}
-        </Link>
-        {campaign.status === "DRAFT" && canManage ? (
-          <Button as={Link} size="small" href={`${requestDraftPath(campaign)}&lang=${locale}`}>
-            {t("브리프 이어 쓰기", "Continue brief", "继续填写简报")}
-          </Button>
-        ) : (
-          <Button
-            as={Link}
-            size="small"
-            href={requestHref}
-            variant="outlined"
-            color="assistive"
-            leadingContent={<MessageSquarePlus size={16} />}
-          >
-            {t("관련 요청하기", "Send a request", "提交相关请求")}
-          </Button>
-        )}
-      </div>
-      <div className={styles.hero} data-cover={Boolean(cover)}>
-        {cover && (
-          <div className={styles.art}>
-            <Image
-              src={cover}
-              alt=""
-              fill
-              loading="eager"
-              sizes={design === "document" ? "320px" : "(max-width: 700px) 100vw, 1200px"}
-              onError={() => setCoverFailed(true)}
-            />
-            {cover === "/demo/nte/city-key-art.jpg" && <small>© Hotta Studio / Perfect World</small>}
-          </div>
-        )}
-        <div className={styles.identity}>
-          <div className={styles.game}>
-            <span className={styles.icon}>
-              {icon ? (
-                <Image
-                  src={icon}
-                  alt=""
-                  width={48}
-                  height={48}
-                  referrerPolicy="no-referrer"
-                  unoptimized
-                  onError={() => setIconFailed(true)}
-                />
-              ) : (
-                <Gamepad2 size={26} aria-hidden />
-              )}
-            </span>
-            <div>
-              {campaign.gameSourceUrl ? (
-                <a href={campaign.gameSourceUrl} target="_blank" rel="noopener noreferrer">
-                  {game || t("공식 사이트", "Official website", "官方网站")}
-                </a>
-              ) : (
-                game
-              )}
-            </div>
-          </div>
-          <Typography as="h1" variant={design === "cover" ? "title2" : "title3"} weight="bold">
-            {title || campaign.title}
-          </Typography>
-          <div className={styles.meta}>
-            <span className={styles.status}>{status}</span>
-            <span>
-              {campaign.type === "MANAGED" ? "Managed" : "Open"}
-              {campaign.isDemo && t(" · 데모", " · Demo", " · 演示")}
-            </span>
-            <time dateTime={campaign.updatedAt}>
-              {t("최종 업데이트", "Last updated", "最后更新")} {dateLabel(campaign.updatedAt, locale)}
-            </time>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function Section({
-  id,
-  locale,
-  title,
-  action,
-  badge,
-  children,
-  panel,
-  defaultOpen,
-}: {
-  id: Exclude<CampaignSection, "documents">;
-  locale: Locale;
-  title: string;
-  action: string;
-  badge?: ReactNode;
-  children: ReactNode;
-  panel: ReactNode;
-  defaultOpen?: boolean;
-}) {
-  const t = productionText(locale);
-  return (
-    <section tabIndex={-1} className={styles.section} id={id} aria-labelledby={`${id}-title`}>
-      <Modal
-        defaultOpen={defaultOpen}
-        onOpenChange={(open) => {
-          if (open || id !== "production") return;
-          const url = new URL(window.location.href);
-          if (url.searchParams.has("item")) {
-            url.searchParams.delete("item");
-            window.history.replaceState(null, "", url);
-          }
-        }}
-      >
-        <div className={styles.heading}>
-          <div>
-            <Typography as="h2" id={`${id}-title`} variant="heading1" weight="bold">
-              {title}
-            </Typography>
-            {badge}
-          </div>
-          <ModalTrigger>
-            <ActionButton intent="text" size="small" aria-label={`${title} ${action}`}>
-              {action}
-            </ActionButton>
-          </ModalTrigger>
-        </div>
-        {children}
-        <ModalContainer
-          variant="popup"
-          size="xlarge"
-          xs={{ variant: "full" }}
-          sm={{ variant: "popup" }}
-          className={styles.dialog}
-          lang={locale}
-          style={{ width: id === "overview" ? 860 : 1060, minWidth: 0 }}
-        >
-          <ModalNavigation
-            trailingContent={
-              <ModalNavigationButton variant="close-button" aria-label={t("닫기", "Close", "关闭")} />
-            }
-          >
-            {title}
-          </ModalNavigation>
-          <ModalContent verticalPadding="bottom-only">{panel}</ModalContent>
-        </ModalContainer>
-      </Modal>
-    </section>
-  );
-}
-
-function Facts({ entries }: { entries: [string, ReactNode][] }) {
-  return (
-    <dl className={styles.facts}>
-      {entries.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 export function BrandCampaignPage({
   detail,
@@ -252,8 +57,7 @@ export function BrandCampaignPage({
 }: DetailProps) {
   const t = productionText(locale);
   const params = useSearchParams();
-  const variant = params.get("design");
-  const design: Design = variant === "document" || variant === "results" ? variant : "cover";
+  const design = campaignDesign(params.get("design"));
   const labels = campaignSectionLabels(locale);
   const { campaign, proposals, deliverables, performance, invoices } = detail;
   const summary = useBrandProgress(detail, locale);
@@ -263,28 +67,6 @@ export function BrandCampaignPage({
   const info = t("안내 보기", "Learn more", "查看说明");
   const item = deliverables.find((row) => row.status === "BRAND_REVIEW") ?? deliverables[0];
   const report = summarizePublishedReports(performance.items);
-  const leadWithResults = design === "results" && report.count > 0;
-  const metrics = (
-    <Facts
-      entries={reportingTotalKeys.map((key) => {
-        const { value, known } = report.totals[key];
-        const missing = report.allPending
-          ? t("집계 중", "Pending", "统计中")
-          : t("미제공", "Not reported", "未提供");
-        return [
-          metricLabel(key, locale),
-          <>
-            {value === null ? missing : value.toLocaleString(locale)}
-            {known > 0 && known < report.count && (
-              <small>
-                {known}/{report.count} {t("집계", "measured", "已统计")}
-              </small>
-            )}
-          </>,
-        ];
-      })}
-    />
-  );
   const [invoice] = invoices;
   const brief = campaign.brief;
   const budget =
@@ -302,20 +84,30 @@ export function BrandCampaignPage({
     <div className={styles.page} data-design={design}>
       <CampaignHeader
         design={design}
-        campaign={campaign}
+        campaign={{ ...campaign, gameName: campaign.gameName || campaign.brief?.gameName || null }}
         locale={locale}
         status={status}
-        requestHref={requestHref}
-        canManage={canManage}
-      />
-      {leadWithResults && (
-        <section
-          className={styles.highlights}
-          aria-label={t("공개 성과 요약", "Published results", "已发布成效")}
-        >
-          {metrics}
-        </section>
-      )}
+        backHref={`/advertiser/campaign?lang=${locale}`}
+        backLabel={t("캠페인 목록", "All campaigns", "活动列表")}
+      >
+        {campaign.status === "DRAFT" && canManage ? (
+          <Button as={Link} size="small" href={`${requestDraftPath(campaign)}&lang=${locale}`}>
+            {t("브리프 이어 쓰기", "Continue brief", "继续填写简报")}
+          </Button>
+        ) : (
+          <Button
+            as={Link}
+            size="small"
+            href={requestHref}
+            variant="outlined"
+            color="assistive"
+            leadingContent={<MessageSquarePlus size={16} />}
+          >
+            {t("관련 요청하기", "Send a request", "提交相关请求")}
+          </Button>
+        )}
+      </CampaignHeader>
+      <CampaignHighlights count={report.count} totals={report.totals} locale={locale} />
       <div className={styles.layout}>
         <CampaignNavigation locale={locale} />
         <div className={styles.main}>
@@ -442,23 +234,19 @@ export function BrandCampaignPage({
             }
           >
             {report.count ? (
-              leadWithResults ? (
-                <Facts
-                  entries={[
-                    [t("공개 콘텐츠", "Published items", "已发布内容"), report.count],
-                    [
-                      t("집계 기준일", "Measured", "统计日期"),
-                      report.commonMetricsAsOf
-                        ? dateLabel(report.commonMetricsAsOf, locale)
-                        : report.allPending
-                          ? t("집계 중", "Pending", "统计中")
-                          : t("보고서별 상이", "Varies by report", "按报告区分"),
-                    ],
-                  ]}
-                />
-              ) : (
-                metrics
-              )
+              <Facts
+                entries={[
+                  [t("공개 콘텐츠", "Published items", "已发布内容"), report.count],
+                  [
+                    t("집계 기준일", "Measured", "统计日期"),
+                    report.commonMetricsAsOf
+                      ? dateLabel(report.commonMetricsAsOf, locale)
+                      : report.allPending
+                        ? t("집계 중", "Pending", "统计中")
+                        : t("보고서별 상이", "Varies by report", "按报告区分"),
+                  ],
+                ]}
+              />
             ) : (
               <p className={styles.empty}>
                 {t(

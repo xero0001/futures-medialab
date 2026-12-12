@@ -6,19 +6,12 @@
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .summaryCard { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 16px; border: 1px solid var(--semantic-line-neutral-secondaryOpaque); background: var(--semantic-surface-neutral-primary); min-width: 0; }
 .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) auto; align-items: center; gap: 16px; }
-.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.identity { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.identity > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.identity h2, .identity h3 { overflow-wrap: anywhere; }
-.icon { width: 40px; height: 40px; border-radius: 12px; flex: none; object-fit: cover; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .stageLinks { display: flex; flex-wrap: wrap; gap: 8px; }
 .stageLinks button { min-width: 0; }
 .schedule { font-size: 13px; color: var(--semantic-foreground-neutral-secondary); }
 .source { align-self: flex-start; text-decoration: underline; font-size: 11px; line-height: 16px; color: var(--semantic-foreground-neutral-secondary); }
 .empty { min-height: 220px; padding: 36px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; border: 1px solid var(--semantic-line-neutral-secondaryOpaque); border-radius: 16px; }
-.selected { padding: 24px; border: 1px solid var(--semantic-line-neutral-secondaryOpaque); border-radius: 16px; display: flex; flex-direction: column; gap: 18px; background: var(--semantic-surface-neutral-primary); }
-.selectedTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .context { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (min-width: 601px) and (max-width: 1023px) { .toolbar { grid-template-columns: 1fr 180px; } }
-@media (max-width: 600px) { .summary { grid-template-columns: minmax(0, 1fr); gap: 12px; } .summaryCard { padding: 18px 20px; flex-direction: row; justify-content: space-between; align-items: center; } .toolbar { grid-template-columns: minmax(0, 1fr); } .selected { padding: 20px; } }
+@media (max-width: 600px) { .summary { grid-template-columns: minmax(0, 1fr); gap: 12px; } .summaryCard { padding: 18px 20px; flex-direction: row; justify-content: space-between; align-items: center; } .toolbar { grid-template-columns: minmax(0, 1fr); } }

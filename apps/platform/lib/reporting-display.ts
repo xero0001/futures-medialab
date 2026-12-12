@@ -23,12 +23,42 @@ export function reportingIsoDate(value: string) {
   const date = new Date(`${value}:00+09:00`);
   return Number.isFinite(date.getTime()) && reportingLocalDate(date.toISOString()) === value ? date.toISOString() : null;
 }
+export type PublishedMetricTotals<Value extends bigint | string = bigint | string> = Record<
+  (typeof reportingTotalKeys)[number],
+  { known: number; value: Value | null }
+>;
+
+export function hasPublishedMetrics(totals: PublishedMetricTotals) {
+  return reportingTotalKeys.some(key => totals[key].known > 0);
+}
+
+/** Agency releases are stored as JSON. Accept only measured counts for additive metrics. */
+export function publishedMetricTotals(measurements: unknown[]) {
+  return Object.fromEntries(reportingTotalKeys.map(key => {
+    let known = 0;
+    let sum = 0n;
+    for (const metrics of measurements) {
+      if (!metrics || typeof metrics !== "object") continue;
+      const value = (metrics as Record<string, unknown>)[key];
+      if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) continue;
+      known++;
+      sum += BigInt(value);
+    }
+    return [key, { known, value: known ? sum : null }];
+  })) as PublishedMetricTotals<bigint>;
+}
+
+export function serializedMetricTotals(measurements: unknown[]) {
+  const totals = publishedMetricTotals(measurements);
+  return Object.fromEntries(reportingTotalKeys.map(key => [
+    key,
+    { known: totals[key].known, value: totals[key].value?.toString() ?? null },
+  ])) as PublishedMetricTotals<string>;
+}
+
 export function summarizePublishedReports(items: BrandReportingItem[]) {
   const snapshots = [...new Map(items.filter(item => item.isCurrent && item.latestSubmission).map(item => [item.productionItemId, item.latestSubmission!])).values()];
-  const totals = Object.fromEntries(reportingTotalKeys.map(key => {
-    const known = snapshots.filter(snapshot => snapshot.metrics[key] !== null);
-    return [key, { known: known.length, value: known.length ? known.reduce((sum, snapshot) => sum + BigInt(snapshot.metrics[key]!), 0n) : null }];
-  })) as Record<typeof reportingTotalKeys[number], { known: number; value: bigint | null }>;
+  const totals = publishedMetricTotals(snapshots.map(snapshot => snapshot.metrics));
   const measurementTimes = new Set(snapshots.map(snapshot => snapshot.metricsAsOf));
   return {
     count: snapshots.length,

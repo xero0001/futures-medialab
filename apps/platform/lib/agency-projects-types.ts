@@ -1,3 +1,5 @@
+import type { PublishedMetricTotals } from "./reporting-display";
+
 export type AgencyProjectStage =
   "production" | "reporting" | "settlement" | "records";
 
@@ -46,6 +48,8 @@ export type AgencyAssignedCampaign = {
     /** Latest public report has no measured figures yet. */
     metricsPending: number;
   };
+  /** Detail only, from the latest released snapshot of each current assignment. */
+  publishedTotals?: PublishedMetricTotals<string>;
   /** Unissued payout drafts never affect these counts or available stages. */
   settlement: { issued: number; paid: number };
   /** Read destinations, including history on closed campaigns; not mutation permission. */

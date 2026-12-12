@@ -335,6 +335,20 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.aop-detail-body.aop-campaign-record {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  color: var(--semantic-foreground-neutral-primary);
+}
+.aop-campaign-record + .aop-campaign-record {
+  margin-top: var(--spacing-24);
+  border-top: 1px solid var(--semantic-line-neutral-secondaryOpaque);
+  padding-top: var(--spacing-24);
+}
+.aop-campaign-record dl {
+  margin-block: var(--spacing-20);
+}
 .aop-detail-body h3 {
   margin: 0 0 10px;
   color: #30394a;

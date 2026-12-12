@@ -8,6 +8,7 @@ import {
   DEMO_CAMPAIGN_BRAND_ID,
   isDemoCampaign,
 } from "./campaign-demo";
+import { serializedMetricTotals } from "./reporting-display";
 import { campaignCardArtwork } from "./campaign-artwork";
 import { fail, json, rateLimit, workspaceBoundary } from "./workspace-api";
 import type {
@@ -105,7 +106,11 @@ function assignedCampaignSelect(organizationId: string) {
             campaignId: true,
             status: true,
             submissions: {
-              where: { releasedAt: { not: null } },
+              where: {
+                releasedAt: { not: null },
+                releasedPublishedAt: { not: null },
+                releasedPostUrl: { not: null },
+              },
               orderBy: { version: "desc" },
               take: 1,
               select: { releasedMetrics: true },
@@ -133,6 +138,7 @@ function projectDto(
   row: CampaignRow,
   organizationId: string,
   testAccess: boolean,
+  detail: boolean,
 ): AgencyAssignedCampaign | null {
   if (!canAccessCampaign(row, testAccess)) return null;
   const currentProposal = row.proposals.find(
@@ -230,6 +236,9 @@ function projectDto(
       approved: currentProduction.filter((item) => item.status === "APPROVED")
         .length,
     },
+    publishedTotals: detail && currentReports.length
+      ? serializedMetricTotals(currentReports.map(item => item.submissions[0]?.releasedMetrics))
+      : undefined,
     reporting: {
       total: reports.length,
       current: currentReports.length,
@@ -319,7 +328,7 @@ export async function readAgencyAssignedCampaigns(
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });
     for (const row of rows) {
-      const project = projectDto(row, organizationId, testAccess);
+      const project = projectDto(row, organizationId, testAccess, Boolean(campaignId));
       if (project) projects.push(project);
       if (projects.length > limits.projects) break;
     }

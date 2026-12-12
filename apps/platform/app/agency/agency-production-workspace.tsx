@@ -86,6 +86,7 @@ export function AgencyProductionWorkspace({
       });
     return () => controller.abort();
   }, [campaignId, refresh]);
+  const single = Boolean(campaignId && data?.items.length === 1);
   const items =
     data?.items.filter(
       (item) =>
@@ -112,33 +113,35 @@ export function AgencyProductionWorkspace({
         "正式方案制作任务",
       )}
     >
-      <div className={styles.heading}>
-        <div>
-          <Typography as="h2" variant="title3" weight="bold">
-            {t(
-              "콘텐츠 제작·제출",
-              "Content production & delivery",
-              "内容制作与提交",
-            )}
-          </Typography>
-          <Typography as="p" variant="body2" className={styles.muted}>
-            {t(
-              "승인된 제안의 담당 콘텐츠를 제출하세요. 퓨쳐스 검토를 거친 버전이 브랜드에 공유됩니다.",
-              "Submit your assigned content from approved proposals. Futures reviews each version before sharing it with the brand.",
-              "提交已批准方案中分配的内容，每个版本由 Futures 审核后向品牌共享。",
-            )}
-          </Typography>
+      {!campaignId && (
+        <div className={styles.heading}>
+          <div>
+            <Typography as="h2" variant="title3" weight="bold">
+              {t(
+                "콘텐츠 제작·제출",
+                "Content production & delivery",
+                "内容制作与提交",
+              )}
+            </Typography>
+            <Typography as="p" variant="body2" className={styles.muted}>
+              {t(
+                "승인된 제안의 담당 콘텐츠를 제출하세요. 퓨쳐스 검토를 거친 버전이 브랜드에 공유됩니다.",
+                "Submit your assigned content from approved proposals. Futures reviews each version before sharing it with the brand.",
+                "提交已批准方案中分配的内容，每个版本由 Futures 审核后向品牌共享。",
+              )}
+            </Typography>
+          </div>
+          {data && (
+            <Typography variant="label1">
+              {t(
+                `담당 ${data.items.length}건 · 제출 가능 ${data.items.filter((value) => value.canSubmit).length}건`,
+                `${data.items.length} assigned · ${data.items.filter((value) => value.canSubmit).length} ready to submit`,
+                `已分配 ${data.items.length} 项 · 可提交 ${data.items.filter((value) => value.canSubmit).length} 项`,
+              )}
+            </Typography>
+          )}
         </div>
-        {data && (
-          <Typography variant="label1">
-            {t(
-              `담당 ${data.items.length}건 · 제출 가능 ${data.items.filter((value) => value.canSubmit).length}건`,
-              `${data.items.length} assigned · ${data.items.filter((value) => value.canSubmit).length} ready to submit`,
-              `已分配 ${data.items.length} 项 · 可提交 ${data.items.filter((value) => value.canSubmit).length} 项`,
-            )}
-          </Typography>
-        )}
-      </div>
+      )}
       {loading ? (
         <div
           className={styles.loading}
@@ -197,48 +200,50 @@ export function AgencyProductionWorkspace({
               )}
             </SectionMessage>
           )}
-          <div className={styles.toolbar}>
-            <SearchField
-              aria-label={t(
-                "캠페인 또는 크리에이터 검색",
-                "Search campaigns or creators",
-                "搜索活动或达人",
-              )}
-              placeholder={t(
-                "캠페인 또는 크리에이터 검색",
-                "Search campaigns or creators",
-                "搜索活动或达人",
-              )}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onReset={() => setSearch("")}
-              size="medium"
-              width="100%"
-            />
-            <Select
-              aria-label={t("제작 상태", "Production status", "制作状态")}
-              value={filter}
-              onChange={setFilter}
-              size="medium"
-              width="100%"
-            >
-              <Option value="all">
-                {t("전체 상태", "All statuses", "全部状态")}
-              </Option>
-              <Option value="action">
-                {t("제출 가능", "Ready to submit", "可提交")}
-              </Option>
-              <Option value="ADMIN_REVIEW">
-                {t("퓨쳐스 검토 중", "Futures review", "Futures 审核中")}
-              </Option>
-              <Option value="BRAND_REVIEW">
-                {t("브랜드 검수 중", "Brand review", "品牌审核中")}
-              </Option>
-              <Option value="APPROVED">
-                {t("승인 완료", "Approved", "已批准")}
-              </Option>
-            </Select>
-          </div>
+          {!single && (
+            <div className={styles.toolbar}>
+              <SearchField
+                aria-label={t(
+                  "캠페인 또는 크리에이터 검색",
+                  "Search campaigns or creators",
+                  "搜索活动或达人",
+                )}
+                placeholder={t(
+                  "캠페인 또는 크리에이터 검색",
+                  "Search campaigns or creators",
+                  "搜索活动或达人",
+                )}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onReset={() => setSearch("")}
+                size="medium"
+                width="100%"
+              />
+              <Select
+                aria-label={t("제작 상태", "Production status", "制作状态")}
+                value={filter}
+                onChange={setFilter}
+                size="medium"
+                width="100%"
+              >
+                <Option value="all">
+                  {t("전체 상태", "All statuses", "全部状态")}
+                </Option>
+                <Option value="action">
+                  {t("제출 가능", "Ready to submit", "可提交")}
+                </Option>
+                <Option value="ADMIN_REVIEW">
+                  {t("퓨쳐스 검토 중", "Futures review", "Futures 审核中")}
+                </Option>
+                <Option value="BRAND_REVIEW">
+                  {t("브랜드 검수 중", "Brand review", "品牌审核中")}
+                </Option>
+                <Option value="APPROVED">
+                  {t("승인 완료", "Approved", "已批准")}
+                </Option>
+              </Select>
+            </div>
+          )}
           {!item ? (
             <div className={styles.empty}>
               <Typography variant="body2">
@@ -261,48 +266,54 @@ export function AgencyProductionWorkspace({
               </Button>
             </div>
           ) : (
-            <div className={styles.layout}>
-              <div className={styles.tasks}>
-                {items.map((value) => (
-                  <Button
-                    key={value.id}
-                    variant="outlined"
-                    color="assistive"
-                    className={`${styles.task} ${value.id === item.id ? styles.taskActive : ""}`}
-                    sx={{
-                      width: "100%",
-                      minWidth: 0,
-                      maxWidth: "100%",
-                      height: "auto",
-                      padding: "20px",
-                      whiteSpace: "normal",
-                      justifyContent: "flex-start",
-                      "& > span": {
-                        minWidth: 0,
+            <div className={single ? styles.detail : styles.layout}>
+              {!single && (
+                <div className={styles.tasks}>
+                  {items.map((value) => (
+                    <Button
+                      key={value.id}
+                      variant="outlined"
+                      color="assistive"
+                      className={`${styles.task} ${value.id === item.id ? styles.taskActive : ""}`}
+                      sx={{
                         width: "100%",
+                        minWidth: 0,
                         maxWidth: "100%",
+                        height: "auto",
+                        padding: "20px",
                         whiteSpace: "normal",
-                      },
-                    }}
-                    aria-pressed={value.id === item.id}
-                    onClick={() => setSelectedId(value.id)}
-                  >
-                    <span className={styles.taskContent}>
-                      <ProductionBadge status={value.status} locale={locale} />
-                      <Typography variant="caption1" className={styles.muted}>
-                        {value.campaignTitle}
-                      </Typography>
-                      <Typography as="strong" variant="label1" weight="bold">
-                        {value.creatorName}
-                      </Typography>
-                      <Typography variant="caption1">
-                        {value.deliverables}
-                      </Typography>
-                    </span>
-                  </Button>
-                ))}
-              </div>
+                        justifyContent: "flex-start",
+                        "& > span": {
+                          minWidth: 0,
+                          width: "100%",
+                          maxWidth: "100%",
+                          whiteSpace: "normal",
+                        },
+                      }}
+                      aria-pressed={value.id === item.id}
+                      onClick={() => setSelectedId(value.id)}
+                    >
+                      <span className={styles.taskContent}>
+                        <ProductionBadge
+                          status={value.status}
+                          locale={locale}
+                        />
+                        <Typography variant="caption1" className={styles.muted}>
+                          {value.campaignTitle}
+                        </Typography>
+                        <Typography as="strong" variant="label1" weight="bold">
+                          {value.creatorName}
+                        </Typography>
+                        <Typography variant="caption1">
+                          {value.deliverables}
+                        </Typography>
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              )}
               <AgencyProductionDetail
+                inCampaign={Boolean(campaignId)}
                 key={`${item.id}:${item.revision}`}
                 item={item}
                 canSubmit={data.canSubmit}
@@ -321,12 +332,14 @@ export function AgencyProductionWorkspace({
 }
 
 function AgencyProductionDetail({
+  inCampaign,
   item,
   canSubmit,
   locale,
   onRefresh,
 }: {
   item: AgencyProductionItem;
+  inCampaign: boolean;
   canSubmit: boolean;
   locale: Locale;
   onRefresh: () => void;
@@ -341,7 +354,7 @@ function AgencyProductionDetail({
   return (
     <div className={styles.detail}>
       <section className={styles.card}>
-        <ProductionArtwork artwork={item} locale={locale} />
+        {!inCampaign && <ProductionArtwork artwork={item} locale={locale} />}
         <div className={styles.cardHead}>
           <div>
             <Typography variant="caption1" className={styles.muted}>

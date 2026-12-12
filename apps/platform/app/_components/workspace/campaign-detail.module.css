@@ -4,6 +4,12 @@
   gap: var(--spacing-24);
   min-width: 0;
 }
+.page :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.page a {
+  text-decoration: none;
+}
 .header {
   display: grid;
   gap: var(--spacing-16);
@@ -26,12 +32,12 @@
 }
 .back {
   gap: var(--spacing-8);
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
   font-weight: var(--typography-body2-weight-medium);
 }
 .back:hover,
 .request:hover {
-  color: var(--brand-blue);
+  color: var(--semantic-foreground-brand-primary);
 }
 .hero {
   position: relative;
@@ -140,7 +146,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
-  background: var(--brand-surface);
+  background: var(--semantic-surface-neutral-primary);
 }
 .navigation a {
   display: flex;
@@ -149,7 +155,7 @@
   min-height: var(--dimension-48);
   padding: var(--spacing-10) var(--spacing-14);
   border-radius: var(--radius-10);
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
   font-weight: var(--typography-body2-weight-medium);
   font-size: var(--typography-body2-fontSize);
 }
@@ -157,11 +163,11 @@
   flex: none;
 }
 .navigation a:hover {
-  background: var(--brand-soft);
+  background: var(--semantic-surface-neutral-secondary);
 }
 .navigation a[aria-current] {
-  background: var(--brand-blue-soft);
-  color: var(--brand-blue);
+  background: var(--semantic-surface-brand-subtle);
+  color: var(--semantic-foreground-brand-primary);
   font-weight: var(--typography-title3-weight-bold);
 }
 .main {
@@ -224,7 +230,7 @@
 }
 .facts small {
   display: block;
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
   font-weight: var(--typography-label2-weight-regular);
   font-size: var(--typography-caption1-fontSize);
 }
@@ -239,7 +245,7 @@
 }
 .production p {
   margin-top: var(--spacing-4);
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
   font-size: var(--typography-label2-fontSize);
 }
 .production > span:last-child {
@@ -259,6 +265,9 @@
 .dialog *::before,
 .dialog *::after {
   box-sizing: border-box;
+}
+.brief > section + h3 {
+  margin-top: var(--spacing-24);
 }
 .brief h3 {
   margin: 0 0 18px;
@@ -316,7 +325,7 @@
   }
   .navigation a[aria-current] {
     background: transparent;
-    box-shadow: inset 0 -2px var(--brand-blue);
+    box-shadow: inset 0 -2px var(--semantic-foreground-brand-primary);
   }
   .page .layout .navigation a:focus-visible {
     outline-offset: -3px;
@@ -413,8 +422,8 @@
   outline-offset: var(--spacing-4);
 }
 .page:is([data-design="document"], [data-design="results"]) .hero {
-  background: var(--brand-surface);
-  color: var(--brand-ink);
+  background: var(--semantic-surface-neutral-primary);
+  color: var(--semantic-foreground-neutral-primary);
   padding: 0;
   min-height: 0;
   border-radius: 0;
@@ -435,10 +444,10 @@
   border-radius: var(--radius-12);
 }
 .page:is([data-design="document"], [data-design="results"]) .meta {
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
 }
 .page:is([data-design="document"], [data-design="results"]) .icon {
-  background: var(--brand-soft);
+  background: var(--semantic-surface-neutral-secondary);
 }
 .page[data-design="document"] .hero {
   flex-direction: row-reverse;
@@ -468,7 +477,7 @@
 }
 .page[data-design="document"] .game > div {
   font-size: var(--typography-label1-fontSize);
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
 }
 .page[data-design="document"] .section {
   gap: var(--spacing-16);
@@ -481,17 +490,17 @@
   font-size: var(--typography-headline1-fontSize);
   line-height: var(--typography-headline1-lineHeight);
 }
-.page[data-design="document"] .facts {
+.page[data-design="document"] .main .facts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-12) var(--spacing-32);
 }
-.page[data-design="document"] .facts > div {
+.page[data-design="document"] .main .facts > div {
   display: grid;
   align-items: baseline;
   grid-template-columns: 40% minmax(0, 1fr);
   gap: var(--spacing-12);
 }
-.page[data-design="document"] .facts dd {
+.page[data-design="document"] .main .facts dd {
   margin: 0;
   font-size: var(--typography-body2-fontSize);
 }
@@ -518,7 +527,7 @@
 .page[data-design="results"] .game {
   grid-row: 2;
   grid-column: 1 / -1;
-  color: var(--brand-muted);
+  color: var(--semantic-foreground-neutral-secondary);
 }
 .page[data-design="results"] .game > div {
   font-size: var(--typography-label1-fontSize);
@@ -535,6 +544,16 @@
 .highlights {
   padding-block: var(--spacing-24);
   border-block: 1px solid var(--semantic-line-neutral-secondaryOpaque);
+}
+.page[data-design="document"]:has(.highlights) .hero {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.highlights .totalNote {
+  margin-top: var(--spacing-12);
+  font-size: var(--typography-caption1-fontSize);
+  line-height: var(--typography-caption1-lineHeight);
+  color: var(--semantic-foreground-neutral-secondary);
 }
 .highlights dd {
   font-size: var(--typography-title2-fontSize);
@@ -554,9 +573,9 @@
     border-radius: 0;
   }
   .page[data-design="document"] .navigation a[aria-current] {
-    color: var(--brand-blue);
+    color: var(--semantic-foreground-brand-primary);
     background: transparent;
-    box-shadow: -2px 0 var(--brand-blue);
+    box-shadow: -2px 0 var(--semantic-foreground-brand-primary);
   }
   .page[data-design="document"] .navigation svg {
     display: none;
@@ -590,7 +609,7 @@
     position: absolute;
     clip-path: inset(50%);
   }
-  .page[data-design="document"] .facts {
+  .page[data-design="document"] .main .facts {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }

@@ -60,6 +60,8 @@ export function AgencyWorkspace({
   const [logoutError, setLogoutError] = useState(false);
   const mainHeading = useRef<HTMLHeadingElement>(null);
   const pending = status === "PENDING";
+  const projectDetail =
+    !pending && section === "projects" && params.has("campaign");
 
   function navigate(next: AgencySection) {
     const url = new URL(window.location.href);
@@ -131,35 +133,41 @@ export function AgencyWorkspace({
                   </p>
                 )}
 
-                <div
-                  className={
-                    section === "offers"
-                      ? "cwa-heading cwa-offers-heading"
-                      : "cwa-heading"
-                  }
-                >
-                  <div>
-                    <h1 ref={mainHeading} tabIndex={-1}>
-                      {copy[section]}
-                    </h1>
-                    {section === "organization" && (
-                      <p className="cwa-subtitle">
-                        {copy.organizationSubtitle}
-                      </p>
+                {!projectDetail && (
+                  <div
+                    className={
+                      section === "offers"
+                        ? "cwa-heading cwa-offers-heading"
+                        : "cwa-heading"
+                    }
+                  >
+                    <div>
+                      <h1 ref={mainHeading} tabIndex={-1}>
+                        {copy[section]}
+                      </h1>
+                      {section === "organization" && (
+                        <p className="cwa-subtitle">
+                          {copy.organizationSubtitle}
+                        </p>
+                      )}
+                    </div>
+                    {!pending && (
+                      <button
+                        className="cwa-partner-status"
+                        type="button"
+                        onClick={() => navigate("organization")}
+                        aria-label={`${copy.status}: ${copy.active}`}
+                      >
+                        <ShieldCheck size={17} aria-hidden="true" />
+                        {t(
+                          "Verified partner",
+                          "승인된 파트너",
+                          "已认证合作伙伴",
+                        )}
+                      </button>
                     )}
                   </div>
-                  {!pending && (
-                    <button
-                      className="cwa-partner-status"
-                      type="button"
-                      onClick={() => navigate("organization")}
-                      aria-label={`${copy.status}: ${copy.active}`}
-                    >
-                      <ShieldCheck size={17} aria-hidden="true" />
-                      {t("Verified partner", "승인된 파트너", "已认证合作伙伴")}
-                    </button>
-                  )}
-                </div>
+                )}
                 {pending && (
                   <section
                     className="cwa-approval-banner is-pending"
@@ -212,7 +220,7 @@ export function AgencyWorkspace({
                     <AgencyRequestsScreen />
                   ) : section === "projects" ? (
                     <>
-                      <AgencyActionSummary />
+                      {!projectDetail && <AgencyActionSummary />}
                       <AgencyProjectWorkspace
                         locale={locale}
                         onExplore={() => navigate("offers")}

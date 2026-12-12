@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { reportMetricsPending, reportSnapshotTitle, reportingInputMetrics, reportingIsoDate, reportingLocalDate, reportingMetricKeys, summarizePublishedReports } from "../lib/reporting-display.ts";
+import { hasPublishedMetrics, serializedMetricTotals, reportMetricsPending, reportSnapshotTitle, reportingInputMetrics, reportingIsoDate, reportingLocalDate, reportingMetricKeys, summarizePublishedReports } from "../lib/reporting-display.ts";
 import { nteReportingSnapshot } from "./fixtures/nte-reporting.mjs";
 
 const metrics = (values = {}) => ({ views: null, impressions: null, reach: null, likes: null, comments: null, shares: null, saves: null, clicks: null, ...values });
@@ -52,4 +52,36 @@ test("totals use one latest released snapshot per current production item, keep 
   assert.deepEqual(result.totals.likes, { known: 1, value: 0n });
   assert.deepEqual(result.totals.clicks, { known: 0, value: null });
   assert.equal("reach" in result.totals, false);
+});
+
+test("show campaign highlights only for measured additive metrics, including a reported zero", () => {
+  for (const rows of [[], [metrics()], [metrics({ reach: 14 })], [{ views: -1, clicks: "123" }]]) {
+    assert.equal(hasPublishedMetrics(serializedMetricTotals(rows)), false);
+  }
+  const zero = serializedMetricTotals([metrics({ views: 0 })]);
+  assert.equal(hasPublishedMetrics(zero), true);
+  assert.deepEqual(zero.views, { value: "0", known: 1 });
+  assert.deepEqual(zero.likes, { value: null, known: 0 });
+});
+
+test("campaign highlights sum multiple creators once per production item, with partial coverage", () => {
+  const first = metrics({ views: 34680, likes: 1786, comments: 164, clicks: 128 });
+  const second = metrics({ views: 15320, likes: 214, comments: 0, clicks: null });
+  const item = (id, creatorName, figures) => ({
+    productionItemId: id, creatorName, isCurrent: true, latestSubmission: { metrics: figures },
+  });
+  const a = item("first", "Creator A", first);
+  const summary = summarizePublishedReports([a, a, item("second", "Creator B", second)]);
+  assert.equal(summary.count, 2);
+  assert.equal(hasPublishedMetrics(summary.totals), true);
+  assert.deepEqual(summary.totals, {
+    views: { value: 50000n, known: 2 },
+    likes: { value: 2000n, known: 2 },
+    comments: { value: 164n, known: 2 },
+    clicks: { value: 128n, known: 1 },
+  });
+  const agency = serializedMetricTotals([first, second]);
+  for (const [key, { value, known }] of Object.entries(summary.totals)) {
+    assert.deepEqual(agency[key], { value: value.toString(), known });
+  }
 });

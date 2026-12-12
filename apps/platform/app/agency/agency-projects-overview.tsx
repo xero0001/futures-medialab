@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { Button, Option, SearchField, Select, TextButton, Typography } from "@montage-ui/core";
-import { IconArrowRight, IconFolder, IconRefresh } from "@montage-ui/icon";
+import { IconFolder, IconRefresh } from "@montage-ui/icon";
 import type { AgencyAssignedCampaign, AgencyProjectsResponse, AgencyProjectStage } from "../../lib/agency-projects-types";
 import type { Locale } from "../_components/landing-copy";
 import { productionDate, productionText } from "../_components/workspace/production-shared";
@@ -31,18 +30,14 @@ export function projectPresentation(project: AgencyAssignedCampaign, t: Copy): {
   if (project.production.approved) return { step: 4, label: t("콘텐츠 승인 완료", "Content approved", "内容已批准"), tone: "green", next: t("승인된 콘텐츠를 확인하고 게시 일정을 준비하세요.", "Review approved content and prepare publication.", "查看已批准内容并准备发布。"), stage: stage("production") };
   return { step: 1, label: t("담당 캠페인", "Assigned campaign", "负责的活动"), tone: "neutral", next: t("우리 조직에 배정된 캠페인 진행 내역을 확인하세요.", "Review your organization's assigned campaign records.", "查看分配给本组织的活动进度。"), stage: project.availableStages[0] ?? null };
 }
-export function AgencyProjectIdentity({ project, locale, heading = "h3" }: { project: AgencyAssignedCampaign; locale: Locale; heading?: "h2" | "h3" }) {
-  const t = productionText(locale);
-  return <div className={styles.identity}>{project.gameIconUrl && <Image className={styles.icon} src={project.gameIconUrl} unoptimized referrerPolicy="no-referrer" alt={project.gameName ?? t("게임", "Game", "游戏")} width={40} height={40} />}<div><Typography as={heading} variant={heading === "h2" ? "title3" : "heading2"} weight="bold">{project.campaignTitle}</Typography><Typography variant="caption1" className={styles.muted}>{[project.gameName, ...project.platforms].filter(Boolean).join(" · ") || (project.campaignType === "MANAGED" ? "Managed" : "Open")}</Typography></div></div>;
-}
-export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExplore }: { data: AgencyProjectsResponse; locale: Locale; onOpen: (project: AgencyAssignedCampaign, stage: AgencyProjectStage) => void; onRefresh: () => void; onExplore: () => void }) {
+export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExplore }: { data: AgencyProjectsResponse; locale: Locale; onOpen: (project: AgencyAssignedCampaign, stage?: AgencyProjectStage) => void; onRefresh: () => void; onExplore: () => void }) {
   const t = productionText(locale);
   const [search, setSearch] = useState("");
   const now = useCampaignClock();
   const [columns, setColumns] = useState<CampaignColumns>(3);
   const [filter, setFilter] = useState("all");
   const projects = data.projects.filter(project => (filter === "all" || (filter === "active" ? !project.isClosed : project.isClosed)) && `${project.campaignTitle} ${project.gameName ?? ""} ${project.platforms.join(" ")}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
-  const stageLabel = (stage: AgencyProjectStage, project: AgencyAssignedCampaign) => ({ production: t(`제작·검수 ${project.production.total}`, `Production ${project.production.total}`, `制作审核 ${project.production.total}`), reporting: t(`게시·성과 ${project.reporting.total}`, `Reports ${project.reporting.total}`, `发布成效 ${project.reporting.total}`), settlement: t(`정산 ${project.settlement.issued + project.settlement.paid}`, `Payouts ${project.settlement.issued + project.settlement.paid}`, `结算 ${project.settlement.issued + project.settlement.paid}`), records: t("신청 프로젝트 기록", "Application project records", "申请项目记录") })[stage];
+  const stageLabel = (stage: AgencyProjectStage, project: AgencyAssignedCampaign) => ({ production: t(`제작·검수 ${project.production.total}`, `Production ${project.production.total}`, `制作审核 ${project.production.total}`), reporting: t(`게시·성과 ${project.reporting.total}`, `Reports ${project.reporting.total}`, `发布成效 ${project.reporting.total}`), settlement: t(`정산 ${project.settlement.issued + project.settlement.paid}`, `Payouts ${project.settlement.issued + project.settlement.paid}`, `结算 ${project.settlement.issued + project.settlement.paid}`), records: t("신청·선정 기록", "Application records", "申请与入选记录") })[stage];
   return (
     <section
       className={styles.workspace}
@@ -198,8 +193,7 @@ export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExpl
         <CampaignGrid columns={columns}>
           {projects.map((project, index) => {
             const presentation = projectPresentation(project, t);
-            const open = () =>
-              onOpen(project, presentation.stage ?? "production");
+            const open = () => onOpen(project);
             const assignment = project.assignment.officialProposalItems
               ? t(
                   `${project.assignment.officialProposalItems}개 구성`,
@@ -264,18 +258,8 @@ export function AgencyProjectsOverview({ data, locale, onOpen, onRefresh, onExpl
                 </span>
                 <p>{presentation.next}</p>
                 <div className={styles.stageLinks}>
-                  <TextButton
-                    size="small"
-                    onClick={open}
-                    trailingContent={<IconArrowRight />}
-                  >
-                    {presentation.stage === "settlement"
-                      ? t("정산 확인", "View payout", "查看结算")
-                      : presentation.stage === "reporting"
-                        ? t("게시·성과 확인", "View report", "查看成效")
-                        : presentation.stage === "production"
-                          ? t("제작·검수 확인", "View production", "查看制作")
-                          : t("캠페인 확인", "View campaign", "查看活动")}
+                  <TextButton size="small" onClick={open}>
+                    {t("캠페인 보기", "View campaign", "查看活动")}
                   </TextButton>
                   {project.availableStages.map((stage) => (
                     <TextButton

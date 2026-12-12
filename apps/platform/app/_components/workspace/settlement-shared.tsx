@@ -61,14 +61,16 @@ export function SettlementList<T extends Header>({
   viewer,
   locale,
   renderDocument,
+  inCampaign = false,
 }: {
+  inCampaign?: boolean;
   documents: T[];
   viewer: Viewer;
   locale: Locale;
   renderDocument: (document: T) => ReactNode;
 }) {
   const t = productionText(locale);
-  const formatMoney = viewer === "brand" ? campaignMoney : settlementMoney;
+  const formatMoney = viewer === "brand" || inCampaign ? campaignMoney : settlementMoney;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -118,6 +120,8 @@ export function SettlementList<T extends Header>({
         </Typography>
       </div>
     );
+
+  if (inCampaign && documents.length === 1) return renderDocument(documents[0]!);
 
   return (
     <div className={styles.workspace}>
@@ -319,7 +323,7 @@ export function SettlementStatement({
               {document.title}
             </Typography>
             <Typography variant="caption1" className={styles.muted}>
-              {document.campaignTitle} · {proposalVersion}
+              {!inCampaign && `${document.campaignTitle} · `}{proposalVersion}
             </Typography>
           </div>
           <div className={styles.total}>
@@ -327,7 +331,7 @@ export function SettlementStatement({
               {t("지급 정산 금액", "Payout total", "结算付款金额")}
             </Typography>
             <Typography as="strong" variant="title3" weight="bold">
-              {settlementMoney(document.amount, document.currency, locale)}
+              {(inCampaign ? campaignMoney : settlementMoney)(document.amount, document.currency, locale)}
             </Typography>
           </div>
         </header>
