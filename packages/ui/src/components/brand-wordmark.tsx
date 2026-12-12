@@ -2,9 +2,8 @@
 export function BrandWordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`fm-brand-wordmark ${className}`}>
-      Futures
-      <br />
-      Medialab
+      <span className="fm-brand-wordmark-primary">Futures</span>{" "}
+      <span className="fm-brand-wordmark-secondary">Medialab</span>
     </span>
   );
 }
